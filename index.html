@@ -8,11 +8,11 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Sistema Ventas Telcel Pro v2</title>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
+<!-- Las librerías (Firebase, Excel, lector de códigos) ya NO se cargan aquí
+     bloqueando la página: antes, si un CDN tardaba o fallaba, la pantalla se
+     quedaba en blanco o el login no respondía ("no carga nada"). Ahora se
+     cargan con el cargador con reintentos y CDN de respaldo al final del
+     body, y el inicio de sesión se pinta de inmediato. -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,6 +94,18 @@ body:has(#loginBox:not(.hidden))::before{display:none}
 .btn-google-login{background:transparent;color:#5b6b82;border:0;box-shadow:none;font-size:13.5px;font-weight:700;min-height:44px;margin:0;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-family:inherit;border-radius:10px}
 .btn-google-login:hover{background:#f1f5f9;filter:none}
 .btn-google-login:focus-visible{outline:3px solid rgba(0,61,165,.35);outline-offset:2px}
+.btn-ingresar:disabled{opacity:.65;cursor:wait}
+/* Error de Firebase visible y fijo en el login: antes el error solo salía
+   en un aviso que desaparecía en segundos, sin código ni causa. Ahora el
+   código y el mensaje exactos de Firebase quedan escritos en pantalla,
+   con la explicación en español, hasta que se intenta entrar de nuevo. */
+.auth-error{margin:16px 0 0;text-align:left;background:#fef2f2;border:1.5px solid #fca5a5;color:#7f1d1d;border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.55;word-break:break-word}
+.auth-error strong{display:block;font-size:13.5px;color:#991b1b;margin-bottom:4px}
+.auth-error code{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#fff;border:1px solid #fecaca;border-radius:8px;padding:8px 9px;margin-top:8px;color:#7f1d1d;white-space:pre-wrap;word-break:break-word}
+.auth-error .auth-error-ayuda{margin-top:8px;color:#991b1b}
+.file-warning{margin:16px 0 0;text-align:left;background:#fffbeb;border:1.5px solid #fcd34d;color:#78350f;border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.55}
+.file-warning strong{display:block;color:#92400e;margin-bottom:4px}
+.diag-info{margin:12px 0 0;font-size:11.5px;color:#94a3b8;line-height:1.5;word-break:break-all}
 /* Status */
 .connection{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:9px 14px;border-radius:999px;font-size:12.5px;font-weight:700;margin-bottom:12px;border:1px solid transparent;width:fit-content;margin-left:auto;margin-right:auto}
 .online{background:rgba(34,197,94,.16);color:#86efac;border-color:rgba(34,197,94,.22)}
@@ -125,6 +137,9 @@ body:has(#loginBox:not(.hidden))::before{display:none}
 .scanner-video-wrap video{width:100%;height:100%;object-fit:cover;display:block}
 .scanner-frame{position:absolute;inset:18% 8%;border:3px solid var(--yellow);border-radius:12px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
 .scanner-status{font-size:13px;font-weight:700;color:var(--yellow);margin:12px 0 4px;min-height:20px;line-height:1.45}
+.scanner-tools{display:flex;gap:10px;margin-top:10px}
+.scanner-tools button{flex:1;margin:0;min-height:48px;font-size:13px}
+.scanner-tools button.activo{background:var(--yellow);color:#002855;border-color:transparent}
 .scanner-box .btn-cancel{margin-top:10px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:14px 18px;border-radius:16px;z-index:9999;box-shadow:0 16px 36px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);font-size:13.5px;font-weight:600;max-width:calc(100vw - 32px);width:max-content;text-align:center}
 .toast.error{background:#991b1b}
@@ -186,6 +201,37 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
 .save-status{font-size:12.5px;font-weight:700;text-align:center;padding:8px 10px;border-radius:8px;margin:0 0 10px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
 .save-status.pending{background:#fefce8;color:#854d0e;border-color:#fde68a}
 .save-status.error{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+/* Administrador — solo visible en la cuenta de Omar */
+.admin-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.admin-summary .admin-stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:13px 10px;text-align:center}
+.admin-summary .admin-stat strong{display:block;font-size:24px;line-height:1;font-weight:800;color:#fff}
+.admin-summary .admin-stat span{display:block;font-size:9.5px;letter-spacing:.07em;font-weight:800;color:var(--yellow);margin-top:6px;text-transform:uppercase;line-height:1.35}
+.admin-table-wrap{width:100%}
+table.admin-table{width:100%;border-collapse:collapse;font-size:12.5px;color:#fff}
+table.admin-table th{text-align:left;color:var(--yellow);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:9px 7px;border-bottom:1.5px solid rgba(255,255,255,.18);vertical-align:bottom}
+table.admin-table td{padding:10px 7px;border-bottom:1px solid rgba(255,255,255,.09);vertical-align:top;word-break:break-word;line-height:1.4}
+table.admin-table tbody tr:last-child td{border-bottom:0}
+table.admin-table .num{text-align:center;font-weight:800;font-size:15px;white-space:nowrap}
+table.admin-table th.num{text-align:center}
+.estado{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;white-space:nowrap}
+.dot{width:9px;height:9px;flex:0 0 9px;border-radius:999px;display:inline-block}
+.dot-on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+.dot-off{background:#9ca3af}
+.admin-error{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.35);color:#fecaca;border-radius:14px;padding:13px 14px;font-size:13px;line-height:1.55;margin-bottom:12px;text-align:left}
+.admin-vacio{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;padding:16px 8px}
+.tienda-hoy-actual{font-size:13.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 13px;margin-bottom:6px;line-height:1.5}
+.tienda-hoy-actual strong{color:var(--yellow)}
+.admin-mapa{display:inline-flex;align-items:center;gap:6px;color:var(--yellow);font-weight:800;font-size:12px;text-decoration:none;white-space:nowrap}
+.admin-mapa:hover{text-decoration:underline}
+.admin-mapa:focus-visible{outline:3px solid rgba(255,195,0,.55);outline-offset:2px}
+.admin-sin-ubicacion{color:rgba(255,255,255,.55);font-size:12px}
+@media (max-width:480px){
+  table.admin-table{font-size:11.5px}
+  table.admin-table th,table.admin-table td{padding:8px 5px}
+  .estado{white-space:normal}
+  .admin-mapa{white-space:normal}
+  .admin-summary .admin-stat strong{font-size:20px}
+}
 @media (max-width:420px){
   .app{padding:22px 16px 36px}
   .header{font-size:24px}
@@ -220,6 +266,11 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
     <button type="button" class="btn-registro" onclick="toggleRegistro()" id="btnT"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> ¿No tienes cuenta? Regístrame</button>
     <div class="login-divider"><span>o</span></div>
     <button type="button" class="btn-google-login" onclick="entrarGoogle()"><i class="fa-brands fa-google" style="color:#EA4335" aria-hidden="true"></i> Continuar con Google</button>
+    <p id="estadoCarga" class="login-hint" style="margin-top:14px;font-weight:700" role="status">Cargando la app…</p>
+    <button type="button" class="btn-registro hidden" id="btnReintentar" onclick="reintentarCarga()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Reintentar conexión</button>
+    <div id="fileWarning" class="file-warning hidden" role="alert"><strong>⚠️ Estás abriendo el archivo directo (file://)</strong>Firebase no acepta inicios de sesión desde un archivo abierto con doble clic: sube este HTML a una página web (por ejemplo GitHub Pages) y ábrelo desde su dirección https. Si el error dice <em>auth/unauthorized-domain</em>, agrega ese dominio en Firebase → Authentication → Configuración → Dominios autorizados.</div>
+    <div id="authError" class="auth-error hidden" role="alert"></div>
+    <p id="diagInfo" class="diag-info" aria-label="Datos de diagnóstico"></p>
 </div>
 
 <div id="appBox" class="app hidden">
@@ -231,6 +282,41 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
         <div class="stat"><strong id="totalVentas">0</strong><span>TOTAL</span></div>
         <div class="stat"><strong id="ventasSync">0</strong><span>NUBE</span></div>
         <div class="stat"><strong id="ventasPend">0</strong><span>PENDIENTES</span></div>
+    </div>
+
+    <div id="tiendaHoyBox" class="card">
+        <div class="section-title"><i class="fa-solid fa-store"></i> TIENDA DE HOY</div>
+        <div id="tiendaHoyActual" class="tienda-hoy-actual">Todavía no guardas tu tienda de hoy.</div>
+        <label for="tHoyNombre">¿EN QUÉ TIENDA ESTÁS?</label>
+        <input id="tHoyNombre" placeholder="Ej. AV NACIONAL" autocomplete="off">
+        <label for="tHoyCadena">CADENA</label>
+        <select id="tHoyCadena"><option value="">Seleccionar</option><option value="BA">BA</option><option value="WM">WM</option></select>
+        <label for="tHoyDeterminante">DETERMINANTE</label>
+        <input id="tHoyDeterminante" inputmode="numeric" placeholder="Ej. 4029" autocomplete="off">
+        <button type="button" class="btn-main" style="margin-top:14px" onclick="guardarTiendaHoy()"><i class="fa-solid fa-floppy-disk"></i> GUARDAR</button>
+        <p class="small" style="text-align:left;margin:0">Si ya la habías guardado, aparece prellenada: confírmala con Guardar o cámbiala si hoy estás en otra tienda.</p>
+    </div>
+
+    <div id="adminBox" class="hidden">
+        <div class="header" style="font-size:17px;margin-top:6px">ADMINISTRADOR</div>
+        <div class="card">
+            <div class="section-title"><i class="fa-solid fa-users-gear"></i> PROMOTORES DEL EQUIPO</div>
+            <div class="admin-summary">
+                <div class="admin-stat"><strong id="adminTotalPromotores">0</strong><span>Promotores</span></div>
+                <div class="admin-stat"><strong id="adminConectados">0</strong><span>Conectados ahora</span></div>
+                <div class="admin-stat"><strong id="adminTotalVentas">0</strong><span>Ventas del equipo</span></div>
+            </div>
+            <button type="button" class="btn-blue" onclick="cargarPanelAdmin(true)"><i class="fa-solid fa-arrows-rotate"></i> ACTUALIZAR</button>
+            <div id="adminError" class="admin-error hidden" role="alert"></div>
+            <div id="adminVacio" class="admin-vacio hidden">Todavía no hay promotores en la lista.<br>Un promotor aparece aquí después de entrar a esta nueva versión de la app e iniciar sesión.</div>
+            <div class="admin-table-wrap" id="adminTablaWrap">
+                <table class="admin-table">
+                    <thead><tr><th>Promotor</th><th>Tienda</th><th class="num">Ventas</th><th>Estado</th><th>Última conexión</th><th>Ubicación</th></tr></thead>
+                    <tbody id="tbodyAdmin"><tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,.6)">Cargando promotores…</td></tr></tbody>
+                </table>
+            </div>
+            <p class="small" style="margin-top:12px;text-align:left">Conectado: última conexión hace menos de 10 minutos. Solo se comparten nombre, tienda, total de ventas y la ubicación GPS que cada promotor autorizó al entrar; ningún dato de clientes. Si un promotor no dio el permiso de ubicación, su fila muestra «Sin ubicación».</p>
+        </div>
     </div>
 
     <div class="header" style="font-size:17px;margin-top:6px">HERRAMIENTAS DE VENTA</div>
@@ -246,6 +332,26 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
                 <span class="tool-icon"><i class="fa-solid fa-link"></i></span>
                 <span class="tool-text"><strong>Telcel — Vincula tu línea</strong><span>Registro y vinculación de línea Telcel</span></span>
                 <span class="tool-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </a>
+            <a class="btn-tool btn-tool-telcel" href="https://www.mitelcel.com/mitelcel/login" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><i class="fa-solid fa-circle-user"></i></span>
+                <span class="tool-text"><strong>Mi Telcel</strong><span>Consulta saldo, haz recargas, compra paquetes y paga</span></span>
+                <span class="tool-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </a>
+            <a class="btn-tool btn-tool-telcel" href="https://www.telcel.com/" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><i class="fa-solid fa-globe"></i></span>
+                <span class="tool-text"><strong>Telcel.com</strong><span>Tienda, planes y equipos Telcel</span></span>
+                <span class="tool-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </a>
+            <a class="btn-tool btn-tool-telcel" href="https://www.telcel.com/personas/portate/requisitos?utm_id=120210594888360458" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><i class="fa-solid fa-right-left"></i></span>
+                <span class="tool-text"><strong>Cámbiate a Telcel</strong><span>Portabilidad: conserva tu número</span></span>
+                <span class="tool-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </a>
+            <a class="btn-tool btn-tool-telcel" href="tel:*133%23" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><i class="fa-solid fa-phone"></i></span>
+                <span class="tool-text"><strong>Consultar saldo *133#</strong><span>Marca *133# para consultar tu saldo desde el teléfono</span></span>
+                <span class="tool-arrow"><i class="fa-solid fa-phone-volume"></i></span>
             </a>
         </div>
         <p class="small" style="margin-top:12px">Cada página se abre en una pestaña nueva, con su propio inicio de sesión.</p>
@@ -353,6 +459,12 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
             <div class="scanner-frame"></div>
         </div>
         <div id="scannerStatus" class="scanner-status">Abriendo cámara…</div>
+        <div class="scanner-tools">
+            <button type="button" id="btnLinterna" class="btn-dark" style="display:none" onclick="toggleLinterna()"><i class="fa-solid fa-lightbulb"></i> Linterna</button>
+            <button type="button" class="btn-dark" onclick="abrirFotoEscaner()"><i class="fa-solid fa-camera"></i> Leer desde una foto</button>
+        </div>
+        <p style="margin:10px 0 0">Si el código no se lee en vivo, toma una foto de cerca con <strong style="color:#fff">Leer desde una foto</strong>: la foto nítida se lee mucho mejor.</p>
+        <input type="file" id="scannerFotoInput" accept="image/*" capture="environment" class="hidden" onchange="procesarFotoEscaner(event)">
         <button type="button" class="btn-dark btn-cancel" onclick="cerrarEscaner()">Cancelar</button>
     </div>
 </div>
@@ -381,21 +493,279 @@ let db, auth;
 let modoReg=false;
 let accionConfirmada = null;
 
+// CARGA DE LIBRERÍAS CON REINTENTO Y CDN DE RESPALDO
+// Antes las librerías venían de un solo CDN con scripts bloqueantes en el
+// head: si ese CDN fallaba o tardaba, Firebase nunca cargaba, el botón
+// INGRESAR no hacía nada y la app "no cargaba nada". Ahora cada librería se
+// pide primero a su CDN principal y, si falla o tarda más de 10 segundos,
+// se pide al CDN alterno; el login se muestra mientras tanto y, si aun así
+// no se puede, queda un botón visible de Reintentar conexión.
+function cargarScript(urls){
+    return new Promise(function(resolve){
+        let indice=0, terminado=false;
+        function terminar(ok){ if(!terminado){ terminado=true; resolve(ok); } }
+        function intentar(){
+            if(indice>=urls.length){ terminar(false); return; }
+            const s=document.createElement("script");
+            s.src=urls[indice++]; s.async=false;
+            const timer=setTimeout(function(){ s.onload=s.onerror=null; s.remove(); intentar(); },10000);
+            s.onload=function(){ clearTimeout(timer); terminar(true); };
+            s.onerror=function(){ clearTimeout(timer); s.remove(); intentar(); };
+            document.head.appendChild(s);
+        }
+        intentar();
+    });
+}
+async function cargarLibrerias(){
+    const appOk=await cargarScript([
+        "https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-app.min.js"
+    ]);
+    // Se verifica cada pieza por separado (app, cuentas y base de datos):
+    // antes, si firebase-auth o firebase-database fallaban, la app seguía
+    // como si nada y el error salía después, sin decir qué faltaba.
+    let authOk=false, dbOk=false;
+    if(appOk && typeof firebase!=="undefined"){
+        await cargarScript([
+            "https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-auth.min.js"
+        ]);
+        authOk=(typeof firebase.auth==="function");
+        await cargarScript([
+            "https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/firebase/8.10.1/firebase-database.min.js"
+        ]);
+        dbOk=(typeof firebase.database==="function");
+    }
+    // Excel y el lector de códigos no bloquean el acceso: se cargan en
+    // segundo plano, también con respaldo, y cada función revisa si ya
+    // están disponibles cuando el usuario los necesita.
+    cargarScript([
+        "https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+    ]);
+    cargarScript([
+        "https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js",
+        "https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"
+    ]);
+    if(typeof firebase==="undefined") return "No cargó ninguna librería de Firebase (firebase-app) desde gstatic.com ni desde cdnjs.com.";
+    if(!authOk) return "Cargó firebase-app pero NO cargó firebase-auth (el inicio de sesión) desde gstatic.com ni desde cdnjs.com.";
+    if(!dbOk) return "Cargó firebase-app pero NO cargó firebase-database (la base de datos) desde gstatic.com ni desde cdnjs.com.";
+    return true;
+}
+function estadoCargaLogin(texto, esError){
+    const estado=document.getElementById("estadoCarga");
+    if(estado){ estado.textContent=texto; estado.style.color=esError?"#b91c1c":""; estado.classList.remove("hidden"); }
+}
+function ocultarEstadoCarga(){
+    const estado=document.getElementById("estadoCarga"); if(estado) estado.classList.add("hidden");
+    const btn=document.getElementById("btnReintentar"); if(btn) btn.classList.add("hidden");
+}
+// DIAGNÓSTICO DE ERRORES DE FIREBASE — el error exacto queda fijo en la
+// pantalla de acceso: qué pasó en español, el código de Firebase (ej.
+// auth/unauthorized-domain) y su mensaje original. Antes solo salía un
+// aviso genérico que desaparecía en segundos y no se sabía la causa.
+function esArchivoLocal(){ try{ return location.protocol==="file:"; }catch(e){ return false; } }
+function actualizarDiag(firebaseTxt){
+    const el=document.getElementById("diagInfo"); if(!el) return;
+    let origen=""; try{ origen=location.protocol+"//"+(location.host||"(archivo local)"); }catch(e){}
+    el.textContent="Diagnóstico — Origen: "+origen+" · Firebase: "+firebaseTxt;
+}
+function mostrarAvisoArchivoLocal(){
+    const w=document.getElementById("fileWarning");
+    if(w && esArchivoLocal()) w.classList.remove("hidden");
+}
+function explicacionErrorFirebase(code){
+    const mapa={
+        "auth/unauthorized-domain":"El dominio desde donde se abrió esta página NO está autorizado en Firebase. Entra a Firebase Console → Authentication → Configuración → Dominios autorizados y agrega el dominio de la página (por ejemplo tuusuario.github.io). Sin eso, Firebase rechaza todos los inicios de sesión.",
+        "auth/operation-not-supported-in-this-environment":"El inicio de sesión no funciona desde un archivo abierto directo (file://). Sube este HTML a una página web (GitHub Pages) y ábrelo desde su dirección https.",
+        "auth/network-request-failed":"Firebase no respondió: revisa tu internet. Si abriste el archivo directo (file://) o con datos muy lentos, la conexión con el servidor de cuentas se bloquea y sale este error.",
+        "auth/invalid-credential":"El correo o la contraseña no coinciden con ninguna cuenta. Revisa que estén bien escritos; si es tu primera vez, toca «¿No tienes cuenta? Regístrame».",
+        "auth/invalid-login-credentials":"El correo o la contraseña no coinciden con ninguna cuenta. Revisa que estén bien escritos; si es tu primera vez, toca «¿No tienes cuenta? Regístrame».",
+        "auth/user-not-found":"No existe una cuenta con ese correo. Toca «¿No tienes cuenta? Regístrame» para crearla.",
+        "auth/wrong-password":"La contraseña no es la de esa cuenta. Escríbela de nuevo.",
+        "auth/invalid-email":"El correo está mal escrito: debe ser un correo completo, ej. tunombre@gmail.com.",
+        "auth/email-already-in-use":"Ya existe una cuenta con ese correo. Cambia a «Ya tengo cuenta, ingresar» y entra con tu contraseña.",
+        "auth/weak-password":"La contraseña es muy corta: Firebase pide mínimo 6 caracteres.",
+        "auth/too-many-requests":"Hubo demasiados intentos seguidos y Firebase bloqueó el acceso unos minutos. Espera y vuelve a intentarlo.",
+        "auth/user-disabled":"Esta cuenta fue deshabilitada en Firebase.",
+        "auth/api-key-not-valid":"La clave de Firebase (apiKey) de esta página no es válida para el proyecto.",
+        "auth/app-not-authorized":"Esta página no está autorizada para usar Firebase Authentication con esa clave.",
+        "auth/internal-error":"Error interno de Firebase al intentar entrar. Vuelve a intentarlo; si sigue, revisa tu internet.",
+        "auth/popup-closed-by-user":"La ventana de Google se cerró antes de terminar. Vuelve a tocar «Continuar con Google».",
+        "auth/popup-blocked":"El navegador bloqueó la ventana de Google. Permite las ventanas emergentes para esta página o abre la página en Chrome fuera de la vista previa.",
+        "auth/cancelled-popup-request":"Se canceló la ventana de Google porque se tocó dos veces. Toca una sola vez y espera.",
+        "auth/timeout":"Firebase tardó demasiado en responder. Revisa tu internet y vuelve a intentarlo."
+    };
+    return mapa[code]||"";
+}
+function mostrarErrorAuth(err, contexto){
+    const box=document.getElementById("authError"); if(!box) { if(err) console.error(err); return; }
+    const code=(err&&err.code)?String(err.code):"sin-código";
+    const message=(err&&err.message)?String(err.message):String(err||"Error desconocido");
+    const ayuda=explicacionErrorFirebase(code);
+    let html="<strong>Error de Firebase al "+escapeHTML(contexto||"entrar")+"</strong>";
+    html+="<span>Esto es lo que respondió Firebase, tal cual:</span>";
+    html+="<code>Código: "+escapeHTML(code)+"\nMensaje: "+escapeHTML(message)+"</code>";
+    if(ayuda) html+='<div class="auth-error-ayuda">'+escapeHTML(ayuda)+"</div>";
+    if(esArchivoLocal() && code!=="auth/operation-not-supported-in-this-environment"){
+        html+='<div class="auth-error-ayuda">Ojo: abriste el archivo directo (file://) y Firebase bloquea inicios de sesión así. Súbelo a GitHub Pages y ábrelo desde su dirección https.</div>';
+    }
+    box.innerHTML=html;
+    box.classList.remove("hidden");
+    console.error("Firebase ["+code+"]", message);
+}
+function ocultarErrorAuth(){
+    const box=document.getElementById("authError"); if(box){ box.classList.add("hidden"); box.innerHTML=""; }
+}
+function errorCargaFirebase(detalle){
+    const detalleTxt=(typeof detalle==="string"&&detalle)?detalle:"No se pudo descargar la librería de Firebase.";
+    estadoCargaLogin("No se pudo conectar con el servidor de cuentas. Revisa tu internet y toca Reintentar conexión.", true);
+    const btn=document.getElementById("btnReintentar"); if(btn) btn.classList.remove("hidden");
+    actualizarDiag("no cargó — "+detalleTxt);
+    mostrarErrorAuth({code:"carga-de-firebase", message:detalleTxt}, "cargar la app");
+    mostrarToast("No se pudo cargar Firebase. El detalle quedó escrito en la pantalla de acceso.", true);
+}
+let arranqueEnCurso=false;
+let inicioHecho=false;
+async function arrancar(){
+    if(arranqueEnCurso) return;
+    arranqueEnCurso=true;
+    mostrarAvisoArchivoLocal();
+    actualizarDiag("cargando…");
+    ocultarErrorAuth();
+    estadoCargaLogin("Cargando la app…", false);
+    const btn=document.getElementById("btnReintentar"); if(btn) btn.classList.add("hidden");
+    let resultado=false;
+    try{ resultado=await cargarLibrerias(); }catch(e){ console.error(e); resultado=(e&&e.message)?String(e.message):false; }
+    arranqueEnCurso=false;
+    if(resultado!==true){ errorCargaFirebase(typeof resultado==="string"?resultado:undefined); return; }
+    actualizarDiag("cargado correctamente");
+    if(!inicioHecho){ inicioHecho=true; try{ inicio(); }catch(e){ console.error(e); inicioHecho=false; mostrarErrorAuth(e,"iniciar Firebase"); estadoCargaLogin("Firebase cargó, pero no pudo iniciar. El error exacto está abajo.", true); const b2=document.getElementById("btnReintentar"); if(b2) b2.classList.remove("hidden"); } }
+    else if(typeof firebase!=="undefined" && auth){ ocultarEstadoCarga(); }
+}
+function reintentarCarga(){ arrancar(); }
+
+// SESIÓN HASTA LAS 2:00 A. M. — persistencia local de Firebase Auth: la
+// sesión sobrevive a cerrar la app o recargar la página, y solo termina a
+// las 2:00 a. m. hora local del teléfono. Al entrar se calcula y se guarda
+// la próxima hora de corte (las 2:00 a. m. siguientes al inicio de sesión):
+// si la app está abierta a esa hora, un temporizador (con revisión cada
+// 30 segundos y al volver a la app) cierra la sesión con aviso; si la app
+// se abre ya pasada esa hora con la sesión del día anterior, la revisión
+// al entrar la cierra de inmediato y pide iniciar de nuevo.
+const SESION_CORTE_KEY="telcel_sesion_expira_2am";
+const SESION_AVISO_KEY="telcel_aviso_sesion_2am";
+let sesionCorteTimer=null;
+let sesionCorteInterval=null;
+let sesionExpirando=false;
+function calcularProximoCorte2AM(baseMs){
+    const d=new Date(baseMs);
+    const corte=new Date(d.getFullYear(),d.getMonth(),d.getDate(),2,0,0,0);
+    if(d.getTime()>=corte.getTime()) corte.setDate(corte.getDate()+1);
+    return corte.getTime();
+}
+function limpiarTimersCorteSesion(){
+    if(sesionCorteTimer){ clearTimeout(sesionCorteTimer); sesionCorteTimer=null; }
+    if(sesionCorteInterval){ clearInterval(sesionCorteInterval); sesionCorteInterval=null; }
+}
+function programarCorteSesion(deadline){
+    limpiarTimersCorteSesion();
+    const falta=deadline-Date.now();
+    sesionCorteTimer=setTimeout(verificarCorteSesion, Math.max(0,falta));
+    sesionCorteInterval=setInterval(verificarCorteSesion, 30000);
+}
+function verificarCorteSesion(){
+    let deadline=0;
+    try{ deadline=parseInt(localStorage.getItem(SESION_CORTE_KEY)||"0",10)||0; }catch(e){}
+    if(deadline && Date.now()>=deadline && auth && auth.currentUser) expirarSesion2AM();
+}
+function mostrarAvisoSesion2AM(){
+    estadoCargaLogin("Tu sesión terminó a las 2:00 a. m. Vuelve a iniciar sesión.", true);
+    const btn=document.getElementById("btnReintentar"); if(btn) btn.classList.add("hidden");
+}
+async function expirarSesion2AM(){
+    if(sesionExpirando) return;
+    sesionExpirando=true;
+    limpiarTimersCorteSesion();
+    detenerPresenciaPromotor();
+    try{ localStorage.removeItem(SESION_CORTE_KEY); localStorage.setItem(SESION_AVISO_KEY,"1"); }catch(e){}
+    try{ if(auth) await auth.signOut(); }catch(e){ console.error(e); }
+    // El aviso se muestra ya con la pantalla de acceso visible.
+    setTimeout(function(){ mostrarAvisoSesion2AM(); mostrarToast("Tu sesión terminó a las 2:00 a. m. Vuelve a iniciar sesión.", true); }, 60);
+    sesionExpirando=false;
+}
+// Devuelve true si la sesión del usuario sigue vigente (antes del corte);
+// si ya pasó el corte de las 2:00 a. m., la cierra y devuelve false.
+function sesionVigenteORegistrarCorte(user){
+    const ahora=Date.now();
+    let deadline=0;
+    try{ deadline=parseInt(localStorage.getItem(SESION_CORTE_KEY)||"0",10)||0; }catch(e){}
+    if(!deadline){
+        // Primera vez que esta versión ve la sesión: el corte se calcula
+        // desde la hora real de inicio de sesión que guarda Firebase, así
+        // una sesión de ayer detectada hoy también expira como debe.
+        let base=ahora;
+        try{
+            const ultimo=user&&user.metadata?Date.parse(user.metadata.lastSignInTime||""):NaN;
+            if(!isNaN(ultimo)) base=ultimo;
+        }catch(e){}
+        deadline=calcularProximoCorte2AM(base);
+        if(ahora>=deadline){ expirarSesion2AM(); return false; }
+        try{ localStorage.setItem(SESION_CORTE_KEY,String(deadline)); }catch(e){}
+    }else if(ahora>=deadline){
+        expirarSesion2AM(); return false;
+    }
+    try{ localStorage.removeItem(SESION_AVISO_KEY); }catch(e){}
+    programarCorteSesion(deadline);
+    return true;
+}
+function conPersistenciaLocal(accion){
+    // Persistencia LOCAL explícita: la sesión queda guardada en el teléfono
+    // aunque se cierre la app; no es de sesión de pestaña ni temporal.
+    try{
+        if(auth && typeof firebase!=="undefined" && firebase.auth && firebase.auth.Auth.Persistence){
+            return auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(accion);
+        }
+    }catch(e){}
+    return Promise.resolve().then(accion);
+}
+
 function inicio(){
-    if(typeof firebase==="undefined"){ mostrarToast("No se pudo cargar Firebase. Revisa tu conexión.", true); return; }
+    if(typeof firebase==="undefined"){ inicioHecho=false; errorCargaFirebase(); return; }
+    if(typeof firebase.auth!=="function"||typeof firebase.database!=="function"){ inicioHecho=false; errorCargaFirebase("Firebase cargó incompleto: falta auth o database."); return; }
+    ocultarEstadoCarga();
     if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     db = firebase.database(); auth = firebase.auth();
+    // Persistencia local desde el arranque: cerrar la app o recargar la
+    // página NO cierra la sesión; solo la cierra el corte de las 2:00 a. m.
+    try{ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}); }catch(e){}
     iFec.value = fechaActual();
     auth.onAuthStateChanged(user => {
         if(user){
+            if(!sesionVigenteORegistrarCorte(user)) return; // sesión de ayer ya pasada de las 2:00 a. m.: se cierra
             loginBox.classList.add("hidden"); appBox.classList.remove("hidden");
             usuarioActual.innerHTML = '<i class="fa-solid fa-user"></i> ' + escapeHTML(user.email);
             cargarVentas(); cargarComisionesFirebase(); actualizarConexion(); sincronizarPendientes();
-        }else{ loginBox.classList.remove("hidden"); appBox.classList.add("hidden"); }
+            cargarTiendaPromotor();
+            iniciarPresenciaPromotor(); actualizarVisibilidadAdmin();
+        }else{
+            detenerPresenciaPromotor(); limpiarTimersCorteSesion();
+            loginBox.classList.remove("hidden"); appBox.classList.add("hidden");
+            let aviso=false; try{ aviso=localStorage.getItem(SESION_AVISO_KEY)==="1"; }catch(e){}
+            if(aviso) setTimeout(mostrarAvisoSesion2AM, 60);
+        }
+    }, function(err){
+        // Si Firebase Auth falla al revisar la sesión, el error exacto
+        // queda fijo en la pantalla de acceso en lugar de fallar en silencio.
+        console.error(err);
+        mostrarErrorAuth(err, "revisar tu sesión");
     });
     actualizarConexion();
     window.addEventListener("online", ()=>{actualizarConexion(); sincronizarPendientes();});
     window.addEventListener("offline", actualizarConexion);
+    document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) verificarCorteSesion(); });
+    window.addEventListener("focus", verificarCorteSesion);
     listaLocal.addEventListener('click', handleListaClick);
     cargarComisiones();
 }
@@ -411,24 +781,65 @@ function actualizarTextosAuth(){
     if(pass) pass.setAttribute("autocomplete", modoReg?"new-password":"current-password");
 }
 function toggleRegistro(){ modoReg=!modoReg; actualizarTextosAuth(); }
+function conLimiteDeTiempo(promesa, ms){
+    // Si Firebase no responde en 25 segundos (internet caído o conexión
+    // bloqueada desde file://), se muestra un error claro en pantalla en
+    // lugar de que el botón parezca no hacer nada.
+    return Promise.race([
+        promesa,
+        new Promise(function(_, reject){ setTimeout(function(){ const e=new Error("Firebase no respondió en 25 segundos."); e.code="auth/timeout"; reject(e); }, ms); })
+    ]);
+}
 function entrar(){
+    if(!auth){ mostrarToast("La app todavía está cargando. Espera un momento o toca Reintentar conexión.", true); arrancar(); return; }
     const email=u.value.trim(), pass=p.value.trim();
     if(!email||!pass){ mostrarToast("Llena todos los campos.", true); return; }
     if(pass.length<6){ mostrarToast("La contraseña debe tener mínimo 6 caracteres.", true); return; }
-    if(modoReg){ auth.createUserWithEmailAndPassword(email,pass).then(()=>{ mostrarToast("Usuario creado."); modoReg=false; actualizarTextosAuth(); }).catch(e=>mostrarToast("Error: "+e.message, true)); }
-    else{ auth.signInWithEmailAndPassword(email,pass).catch(e=>mostrarToast("Acceso denegado: "+e.message, true)); }
-}
-function entrarGoogle(){
-    const provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch(e=>{
-        if(e && (e.code==="auth/popup-blocked" || e.code==="auth/cancelled-popup-request" || e.code==="auth/operation-not-supported-in-this-environment")){
-            auth.signInWithRedirect(provider).catch(err=>mostrarToast("Error Google: "+err.message, true));
-        }else{
-            mostrarToast("Error Google: "+e.message, true);
-        }
+    ocultarErrorAuth();
+    const btn=document.getElementById("btnEntrar");
+    const eraRegistro=modoReg;
+    if(btn){ btn.disabled=true; btn.textContent=eraRegistro?"CREANDO CUENTA…":"INGRESANDO…"; }
+    const terminar=function(){ if(btn){ btn.disabled=false; actualizarTextosAuth(); } };
+    conPersistenciaLocal(function(){
+        const intento=eraRegistro
+            ? auth.createUserWithEmailAndPassword(email,pass)
+            : auth.signInWithEmailAndPassword(email,pass);
+        return conLimiteDeTiempo(intento, 25000).then(function(){
+            ocultarErrorAuth();
+            if(eraRegistro){ mostrarToast("Usuario creado."); modoReg=false; }
+        }).catch(function(e){
+            // El error exacto de Firebase (código y mensaje) queda fijo en
+            // la pantalla de acceso, con su explicación en español.
+            mostrarErrorAuth(e, eraRegistro?"crear tu cuenta":"iniciar sesión");
+        }).then(terminar, terminar);
     });
 }
-function salir(){ auth.signOut(); }
+function entrarGoogle(){
+    if(typeof firebase==="undefined"||!auth){ mostrarToast("La app todavía está cargando. Espera un momento o toca Reintentar conexión.", true); arrancar(); return; }
+    ocultarErrorAuth();
+    if(esArchivoLocal()){
+        // Google nunca abre su ventana desde file://: se avisa de una vez
+        // con el motivo exacto en lugar de dejar que falle en silencio.
+        mostrarErrorAuth({code:"auth/operation-not-supported-in-this-environment", message:"El acceso con Google no funciona desde un archivo local (file://). Abre la página desde su dirección https."}, "entrar con Google");
+        return;
+    }
+    const provider = new firebase.auth.GoogleAuthProvider();
+    conPersistenciaLocal(function(){
+        return auth.signInWithPopup(provider).then(function(){
+            ocultarErrorAuth();
+        }).catch(e=>{
+            if(e && (e.code==="auth/popup-blocked" || e.code==="auth/cancelled-popup-request")){
+                return auth.signInWithRedirect(provider).catch(err=>mostrarErrorAuth(err, "entrar con Google"));
+            }
+            mostrarErrorAuth(e, "entrar con Google");
+        });
+    });
+}
+function salir(){
+    limpiarTimersCorteSesion();
+    try{ localStorage.removeItem(SESION_CORTE_KEY); localStorage.removeItem(SESION_AVISO_KEY); }catch(e){}
+    detenerPresenciaPromotor(); if(auth) auth.signOut();
+}
 function actualizarConexion(){ const el=document.getElementById("conexion"); if(navigator.onLine){ el.className="connection online"; el.innerHTML="🟢 Conectado"; }else{ el.className="connection offline"; el.innerHTML="🔴 Sin conexión"; } }
 function ajustarCampos(){ const tipo=iTipo.value; if(tipo==="CHIP"||tipo==="PORTA"){ seccionEquipo.classList.add("hidden"); iIme.value=""; iMarca.value=""; iMod.value=""; } else seccionEquipo.classList.remove("hidden"); }
 // LECTOR DE CÓDIGO DE BARRAS PARA IMEI E ICCID
@@ -439,6 +850,88 @@ let escanerRaf=null;
 let escanerZXing=null;
 let escanerUltimoAviso=0;
 let escanerObjetivo="IMEI";
+let escanerLinterna=false;
+const FORMATOS_CODIGO=["code_128","code_39","code_93","ean_13","ean_8","upc_a","upc_e","itf","codabar","qr_code"];
+function restriccionesCamara(){
+    // Alta resolución: los códigos del ICCID (19-20 dígitos) y del IMEI son
+    // largos y densos; con la resolución baja por defecto de la cámara web
+    // el lector no alcanza a distinguir las barras y no lee nada.
+    return {video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false};
+}
+function crearLectorZXing(){
+    try{
+        const hints=new Map();
+        if(typeof ZXing!=="undefined" && ZXing.DecodeHintType && ZXing.BarcodeFormat){
+            // TRY_HARDER: el lector analiza cada imagen a fondo (también
+            // girada) en lugar de dar una pasada rápida; sin esto, los
+            // códigos impresos pequeños casi nunca se decodifican.
+            hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+            hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128,ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.CODE_93,ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.CODABAR,ZXing.BarcodeFormat.QR_CODE]);
+        }
+        // 120 ms entre intentos de lectura (antes 500 ms por defecto).
+        return new ZXing.BrowserMultiFormatReader(hints,120);
+    }catch(e){ return new ZXing.BrowserMultiFormatReader(); }
+}
+function pistaVideoActual(){
+    const video=document.getElementById("scannerVideo");
+    const stream=(video&&video.srcObject)||escanerStream;
+    if(stream&&stream.getVideoTracks&&stream.getVideoTracks().length) return stream.getVideoTracks()[0];
+    return null;
+}
+function prepararCamara(){
+    // Enfoque continuo cuando la cámara lo permite, y botón de linterna
+    // visible solo si el celular soporta encenderla desde la página.
+    const track=pistaVideoActual(); if(!track) return;
+    try{
+        const caps=track.getCapabilities?track.getCapabilities():{};
+        const avanzado=[];
+        if(caps.focusMode&&caps.focusMode.indexOf("continuous")!==-1) avanzado.push({focusMode:"continuous"});
+        if(avanzado.length) track.applyConstraints({advanced:avanzado}).catch(function(){});
+        const btn=document.getElementById("btnLinterna");
+        if(btn) btn.style.display=caps.torch?"":"none";
+    }catch(e){}
+}
+function toggleLinterna(){
+    const track=pistaVideoActual(); if(!track){ mostrarToast("La cámara todavía no está lista.", true); return; }
+    escanerLinterna=!escanerLinterna;
+    track.applyConstraints({advanced:[{torch:escanerLinterna}]}).then(function(){
+        const btn=document.getElementById("btnLinterna"); if(btn) btn.classList.toggle("activo",escanerLinterna);
+    }).catch(function(){
+        escanerLinterna=false;
+        mostrarToast("Este celular no permite encender la linterna desde aquí.", true);
+    });
+}
+function abrirFotoEscaner(){
+    const input=document.getElementById("scannerFotoInput"); if(input){ input.value=""; input.click(); }
+}
+async function procesarFotoEscaner(event){
+    // Respaldo cuando el video en vivo no lee: una foto de cerca es nítida
+    // y de alta resolución, y el mismo lector la decodifica sin problema.
+    const archivo=event.target.files&&event.target.files[0];
+    if(!archivo) return;
+    estadoEscaner("Leyendo la foto…");
+    const url=URL.createObjectURL(archivo);
+    let textoFoto=null;
+    try{
+        if(typeof ZXing!=="undefined" && ZXing.BrowserMultiFormatReader){
+            const lector=crearLectorZXing();
+            const resultado=await lector.decodeFromImageUrl(url);
+            if(resultado) textoFoto=resultado.getText();
+        }
+    }catch(e){ textoFoto=null; }
+    if(!textoFoto && "BarcodeDetector" in window){
+        try{
+            const bmp=await createImageBitmap(archivo);
+            let det=escanerDetector;
+            if(!det){ try{ det=new BarcodeDetector({formats:FORMATOS_CODIGO}); }catch(err){ det=new BarcodeDetector(); } }
+            const codigos=await det.detect(bmp);
+            if(codigos&&codigos.length) textoFoto=codigos[0].rawValue;
+        }catch(e){}
+    }
+    setTimeout(function(){ URL.revokeObjectURL(url); },2000);
+    if(textoFoto){ aplicarCodigoEscaneado(textoFoto); return; }
+    estadoEscaner("La foto no se pudo leer. Acércate más, que el código llene la foto, sin reflejos, y vuelve a intentarlo.");
+}
 function extraerIMEI(texto){
     const digitos=String(texto||"").replace(/\D/g,"");
     if(digitos.length===15) return digitos;
@@ -511,15 +1004,21 @@ async function abrirEscaner(objetivo){
     overlay.classList.remove("hidden");
     estadoEscaner("Abriendo cámara…");
     escanerActivo=true;
-    // Ruta 1: ZXing (funciona en la mayoría de celulares Android y webviews)
+    escanerLinterna=false;
+    const btnLinternaReset=document.getElementById("btnLinterna");
+    if(btnLinternaReset){ btnLinternaReset.classList.remove("activo"); btnLinternaReset.style.display="none"; }
+    // Ruta 1: ZXing con lectura intensiva (TRY_HARDER) y cámara en alta
+    // resolución: con la configuración anterior el lector no alcanzaba a
+    // decodificar los códigos del IMEI ni del ICCID y no leía nada.
     if(tieneZXing){
         try{
-            if(!escanerZXing) escanerZXing=new ZXing.BrowserMultiFormatReader();
-            estadoEscaner("Buscando código de barras…");
-            await escanerZXing.decodeFromConstraints({video:{facingMode:"environment"}}, video, function(result, err){
+            if(!escanerZXing) escanerZXing=crearLectorZXing();
+            estadoEscaner("Buscando código de barras… Acerca el código hasta que llene el recuadro amarillo.");
+            await escanerZXing.decodeFromConstraints(restriccionesCamara(), video, function(result, err){
                 if(!escanerActivo) return;
                 if(result) aplicarCodigoEscaneado(result.getText());
             });
+            prepararCamara();
             return;
         }catch(err){
             console.error(err);
@@ -534,10 +1033,10 @@ async function abrirEscaner(objetivo){
     // Ruta 2: BarcodeDetector nativo del navegador
     if(tieneDetector && tieneCamara){
         try{
-            escanerDetector=new BarcodeDetector({formats:["code_128","code_39","ean_13","ean_8","upc_a","upc_e","itf","codabar"]});
+            escanerDetector=new BarcodeDetector({formats:FORMATOS_CODIGO});
         }catch(e){ escanerDetector=new BarcodeDetector(); }
         try{
-            escanerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+            escanerStream=await navigator.mediaDevices.getUserMedia(restriccionesCamara());
         }catch(err){
             console.error(err);
             cerrarEscaner();
@@ -546,7 +1045,8 @@ async function abrirEscaner(objetivo){
         }
         video.srcObject=escanerStream;
         try{ await video.play(); }catch(e){}
-        estadoEscaner("Buscando código de barras…");
+        prepararCamara();
+        estadoEscaner("Buscando código de barras… Acerca el código hasta que llene el recuadro amarillo.");
         const detectar=async function(){
             if(!escanerActivo) return;
             try{
@@ -569,6 +1069,7 @@ function cerrarEscaner(){
 function cerrarEscanerIMEI(){ cerrarEscanerInterno(); }
 function cerrarEscanerInterno(){
     escanerActivo=false;
+    escanerLinterna=false;
     if(escanerRaf){ cancelAnimationFrame(escanerRaf); escanerRaf=null; }
     if(escanerZXing){ try{ escanerZXing.reset(); }catch(e){} }
     if(escanerStream){ escanerStream.getTracks().forEach(function(tr){ tr.stop(); }); escanerStream=null; }
@@ -576,6 +1077,333 @@ function cerrarEscanerInterno(){
     if(video){ video.srcObject=null; }
     const overlay=document.getElementById("scannerOverlay");
     if(overlay) overlay.classList.add("hidden");
+}
+
+// ADMINISTRADOR — presencia de promotores y panel solo para Omar
+// Cada promotor publica en Firebase, en promotores/<uid>, SOLO su agregado:
+// nombre completo, tienda (determinante, cadena y nombre de tienda), total
+// de ventas registradas y última conexión. Nunca se publica ningún dato de
+// clientes (sin celulares, IMEI ni ICCID). La sección ADMINISTRADOR solo se
+// muestra cuando el promotor de la sesión es ORTEGA CARO OMAR; en cualquier
+// otra cuenta la sección no aparece y la app solo publica su agregado.
+const ADMIN_NOMBRE_PROMOTOR="ORTEGA CARO OMAR";
+const PRESENCIA_INTERVALO_MS=3*60*1000; // latido cada 3 minutos
+const CONECTADO_LIMITE_MS=10*60*1000; // conectado si escribió hace <10 min
+let presenciaTimer=null;
+let ubicacionPromotor=null; // {latitud, longitud} si el promotor autorizó el GPS; null si no dio permiso o no hay GPS
+let ubicacionSolicitada=false;
+function normalizarNombrePromotor(s){ return String(s==null?"":s).trim().toUpperCase().replace(/\s+/g," "); }
+function promotorFrecuente(listaNombres){
+    const conteo={}; let mejor="", mejorN=0;
+    (listaNombres||[]).forEach(function(n){
+        const k=normalizarNombrePromotor(n); if(!k) return;
+        conteo[k]=(conteo[k]||0)+1; if(conteo[k]>mejorN){ mejorN=conteo[k]; mejor=k; }
+    });
+    return mejor;
+}
+// TIENDA DE HOY — lo que el promotor confirma al entrar: nombre de tienda
+// (ej. AV NACIONAL), cadena (BA o WM) y determinante (ej. 4029). Se guarda
+// por cuenta en este teléfono y en su registro agregado de Firebase
+// (promotores/<uid>), y es lo que el administrador ve en la columna Tienda
+// con el formato «4029 - BA AV NACIONAL».
+let tiendaActual={determinante:"",cadena:"",tiendaNombre:""};
+function formatearTiendaTexto(determinante,cadena,tiendaNombre){
+    const det=String(determinante||"").trim();
+    const resto=[String(cadena||"").trim(),String(tiendaNombre||"").trim()].filter(function(x){ return x; }).join(" ");
+    if(det&&resto) return det+" - "+resto;
+    return det||resto||"";
+}
+function claveTiendaUsuario(uid){ return "tienda_actual_"+uid; }
+function aplicarTiendaEnUI(){
+    const nombreEl=document.getElementById("tHoyNombre");
+    const cadenaEl=document.getElementById("tHoyCadena");
+    const detEl=document.getElementById("tHoyDeterminante");
+    if(nombreEl) nombreEl.value=tiendaActual.tiendaNombre||"";
+    if(cadenaEl) cadenaEl.value=tiendaActual.cadena||"";
+    if(detEl) detEl.value=tiendaActual.determinante||"";
+    const actualEl=document.getElementById("tiendaHoyActual");
+    const texto=formatearTiendaTexto(tiendaActual.determinante,tiendaActual.cadena,tiendaActual.tiendaNombre);
+    if(actualEl) actualEl.innerHTML=texto?('Hoy estás en: <strong>'+escapeHTML(texto)+'</strong>'):"Todavía no guardas tu tienda de hoy.";
+    // Prellena determinante y nombre de tienda del formulario de venta.
+    const ventaDet=document.getElementById("iTiendaNum");
+    const ventaNombre=document.getElementById("iTiendaNombre");
+    if(ventaDet&&tiendaActual.determinante) ventaDet.value=tiendaActual.determinante;
+    if(ventaNombre&&tiendaActual.tiendaNombre) ventaNombre.value=tiendaActual.tiendaNombre;
+}
+function guardarTiendaEnLocal(){
+    const user=auth&&auth.currentUser; if(!user) return;
+    try{ localStorage.setItem(claveTiendaUsuario(user.uid), JSON.stringify(tiendaActual)); }catch(e){}
+}
+function cargarTiendaPromotor(){
+    tiendaActual={determinante:"",cadena:"",tiendaNombre:""};
+    const user=auth&&auth.currentUser; if(!user){ aplicarTiendaEnUI(); return; }
+    let teniaGuardada=false;
+    try{
+        const raw=localStorage.getItem(claveTiendaUsuario(user.uid));
+        if(raw){
+            const p=JSON.parse(raw);
+            tiendaActual={determinante:String(p.determinante||"").trim(),cadena:String(p.cadena||"").trim().toUpperCase(),tiendaNombre:String(p.tiendaNombre||"").trim()};
+            teniaGuardada=!!(tiendaActual.determinante||tiendaActual.tiendaNombre||tiendaActual.cadena);
+        }
+    }catch(e){}
+    if(!teniaGuardada){
+        // Sin guardado previo en este teléfono: se prellena con la tienda de
+        // su última venta o de su tabla de comisiones, si las hay.
+        const d=datosPromotorSesion();
+        if(d) tiendaActual={determinante:d.determinante||"",cadena:/^(BA|WM)$/i.test(String(d.cadena||"").trim())?String(d.cadena).trim().toUpperCase():tiendaActual.cadena,tiendaNombre:d.tiendaNombre||""};
+        aplicarTiendaEnUI();
+        // Y si en Firebase ya tenía tienda guardada (otro teléfono), se trae.
+        if(typeof db!=="undefined"&&db){
+            db.ref("promotores/"+user.uid).once("value").then(function(snap){
+                const p=snap.val();
+                if(p&&(p.determinante||p.tiendaNombre)){
+                    tiendaActual={determinante:String(p.determinante||"").trim(),cadena:String(p.cadena||"").trim().toUpperCase(),tiendaNombre:String(p.tiendaNombre||"").trim()};
+                    guardarTiendaEnLocal(); aplicarTiendaEnUI(); publicarPresenciaPromotor();
+                }
+            }).catch(function(){});
+        }
+        return;
+    }
+    aplicarTiendaEnUI();
+}
+function guardarTiendaHoy(){
+    const nombreEl=document.getElementById("tHoyNombre");
+    const cadenaEl=document.getElementById("tHoyCadena");
+    const detEl=document.getElementById("tHoyDeterminante");
+    const tiendaNombre=nombreEl?nombreEl.value.trim().toUpperCase():"";
+    const cadena=cadenaEl?cadenaEl.value.trim().toUpperCase():"";
+    const determinante=detEl?detEl.value.trim():"";
+    if(!tiendaNombre){ mostrarToast("Escribe en qué tienda estás (ej. AV NACIONAL).", true); if(nombreEl) nombreEl.focus(); return; }
+    if(!cadena){ mostrarToast("Selecciona la cadena: BA o WM.", true); if(cadenaEl) cadenaEl.focus(); return; }
+    if(!determinante){ mostrarToast("Escribe el determinante (ej. 4029).", true); if(detEl) detEl.focus(); return; }
+    tiendaActual={determinante:determinante,cadena:cadena,tiendaNombre:tiendaNombre};
+    guardarTiendaEnLocal();
+    aplicarTiendaEnUI();
+    publicarPresenciaPromotor();
+    if(esCuentaAdmin()) setTimeout(function(){ cargarPanelAdmin(false); }, 900);
+    mostrarToast("Tienda guardada: "+formatearTiendaTexto(determinante,cadena,tiendaNombre));
+}
+function datosPromotorBase(){
+    // Mejor fuente: la venta más reciente guardada en este equipo; luego la
+    // tabla de comisiones de la cuenta; al final, lo escrito en el formulario.
+    let ventas=[]; try{ ventas=obtenerVentas(); }catch(e){ ventas=[]; }
+    const ultima=ventas&&ventas.length?ventas[0]:null;
+    if(ultima && normalizarNombrePromotor(ultima["NOMBRE COMPLETO PROMOTOR"])){
+        return {
+            nombre:String(ultima["NOMBRE COMPLETO PROMOTOR"]||"").trim(),
+            determinante:String(ultima["# TIENDA / Determinante"]||"").trim(),
+            cadena:String(ultima["SOLO NOMBRE DE LA CADENA"]||"").trim(),
+            tiendaNombre:String(ultima["SOLO NOMBRE DE TIENDA SIN CADENA"]||"").trim()
+        };
+    }
+    if(typeof comisionesFilas!=="undefined" && Array.isArray(comisionesFilas)){
+        const fila=comisionesFilas.find(function(f){ return f && normalizarNombrePromotor(f[7]); });
+        if(fila){
+            return {
+                nombre:String(fila[7]||"").trim(),
+                determinante:String(fila[4]||"").trim(),
+                cadena:String(fila[5]||"").trim(),
+                tiendaNombre:String(fila[6]||"").trim()
+            };
+        }
+    }
+    const promEl=document.getElementById("iProm");
+    return {
+        nombre:promEl?promEl.value.trim():"",
+        determinante:(document.getElementById("iTiendaNum")||{}).value?document.getElementById("iTiendaNum").value.trim():"",
+        cadena:(document.getElementById("iCadena")||{}).value?document.getElementById("iCadena").value.trim():"",
+        tiendaNombre:(document.getElementById("iTiendaNombre")||{}).value?document.getElementById("iTiendaNombre").value.trim():""
+    };
+}
+function datosPromotorSesion(){
+    const base=datosPromotorBase()||{nombre:"",determinante:"",cadena:"",tiendaNombre:""};
+    // La tienda confirmada al entrar manda sobre la de ventas anteriores:
+    // es la tienda donde el promotor está hoy.
+    if(tiendaActual&&(tiendaActual.determinante||tiendaActual.cadena||tiendaActual.tiendaNombre)){
+        base.determinante=tiendaActual.determinante||base.determinante;
+        base.cadena=tiendaActual.cadena||base.cadena;
+        base.tiendaNombre=tiendaActual.tiendaNombre||base.tiendaNombre;
+    }
+    return base;
+}
+function esCuentaAdmin(){
+    const objetivo=normalizarNombrePromotor(ADMIN_NOMBRE_PROMOTOR);
+    const candidatos=[];
+    try{
+        const ventas=obtenerVentas();
+        if(ventas&&ventas.length){
+            candidatos.push(ventas[0]["NOMBRE COMPLETO PROMOTOR"]);
+            candidatos.push(promotorFrecuente(ventas.map(function(v){ return v["NOMBRE COMPLETO PROMOTOR"]; })));
+        }
+    }catch(e){}
+    try{
+        if(typeof comisionesFilas!=="undefined" && Array.isArray(comisionesFilas) && comisionesFilas.length){
+            candidatos.push(promotorFrecuente(comisionesFilas.map(function(f){ return f?f[7]:""; })));
+        }
+    }catch(e){}
+    const promEl=document.getElementById("iProm");
+    if(promEl) candidatos.push(promEl.value);
+    candidatos.push(datosPromotorSesion().nombre);
+    return candidatos.some(function(c){ return normalizarNombrePromotor(c)===objetivo; });
+}
+function actualizarVisibilidadAdmin(){
+    const box=document.getElementById("adminBox"); if(!box) return;
+    if(esCuentaAdmin()){
+        box.classList.remove("hidden");
+        cargarPanelAdmin(false);
+    }else{
+        box.classList.add("hidden");
+    }
+}
+async function publicarPresenciaPromotor(){
+    if(typeof db==="undefined"||!db||!auth||!auth.currentUser) return;
+    const datos=datosPromotorSesion();
+    // Se publica aunque en este teléfono todavía no se conozca el nombre
+    // (promotor nuevo o teléfono nuevo): aparece en la lista desde que
+    // inicia sesión, como «Sin nombre», y su nombre y tienda se completan
+    // en cuanto guarda su tienda de hoy o registra su primera venta.
+    const tiendaTexto=formatearTiendaTexto(datos.determinante,datos.cadena,datos.tiendaNombre);
+    const totalVentas=obtenerVentas().length;
+    const registro={
+        nombre:datos.nombre,
+        determinante:datos.determinante,
+        cadena:datos.cadena,
+        tiendaNombre:datos.tiendaNombre,
+        tienda:tiendaTexto,
+        ventas:totalVentas,
+        ultimaConexion:Date.now(),
+        // Ubicación GPS autorizada al entrar: viaja junto con la última
+        // conexión en el mismo registro agregado. Si no hubo permiso o el
+        // teléfono no tiene GPS, se guarda null y el administrador ve
+        // «Sin ubicación» en esa fila.
+        latitud:ubicacionPromotor?ubicacionPromotor.latitud:null,
+        longitud:ubicacionPromotor?ubicacionPromotor.longitud:null
+    };
+    try{
+        await db.ref("promotores/"+auth.currentUser.uid).set(registro);
+    }catch(e){ console.error("No se pudo publicar la presencia del promotor:", e); }
+}
+function solicitarUbicacionPromotor(){
+    // Se pide justo después de iniciar sesión, SIN bloquear el acceso: si
+    // el promotor acepta, su latitud/longitud se guarda y se vuelve a
+    // publicar su registro ya con ubicación; si rechaza el permiso, tarda
+    // demasiado o el teléfono no tiene GPS, la sesión sigue normal y su
+    // registro simplemente queda sin ubicación.
+    if(ubicacionSolicitada) { publicarPresenciaPromotor(); return; }
+    ubicacionSolicitada=true;
+    if(!navigator.geolocation){ publicarPresenciaPromotor(); return; }
+    try{
+        navigator.geolocation.getCurrentPosition(
+            function(pos){
+                if(pos&&pos.coords&&isFinite(pos.coords.latitude)&&isFinite(pos.coords.longitude)){
+                    ubicacionPromotor={latitud:pos.coords.latitude, longitud:pos.coords.longitude};
+                }
+                publicarPresenciaPromotor();
+            },
+            function(err){
+                console.warn("Ubicación no disponible:", err&&err.message);
+                publicarPresenciaPromotor();
+            },
+            {enableHighAccuracy:true, timeout:10000, maximumAge:5*60*1000}
+        );
+    }catch(e){
+        console.warn("No se pudo pedir la ubicación:", e);
+        publicarPresenciaPromotor();
+    }
+}
+function iniciarPresenciaPromotor(){
+    // Primero se publica la presencia (la app nunca espera al GPS para
+    // funcionar) y enseguida se pide la ubicación: cuando el permiso se
+    // resuelve, el registro se vuelve a publicar ya con las coordenadas.
+    publicarPresenciaPromotor();
+    solicitarUbicacionPromotor();
+    if(presenciaTimer) clearInterval(presenciaTimer);
+    presenciaTimer=setInterval(function(){ publicarPresenciaPromotor(); }, PRESENCIA_INTERVALO_MS);
+}
+function detenerPresenciaPromotor(){
+    if(presenciaTimer){ clearInterval(presenciaTimer); presenciaTimer=null; }
+    ubicacionPromotor=null; ubicacionSolicitada=false;
+}
+function formatearUltimaConexion(ts){
+    const n=Number(ts); if(!n||isNaN(n)) return "—";
+    const d=new Date(n);
+    const fecha=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+    const hora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    return fecha+" "+hora;
+}
+async function cargarPanelAdmin(manual){
+    const box=document.getElementById("adminBox");
+    if(!box||box.classList.contains("hidden")) return;
+    if(typeof db==="undefined"||!db||!auth||!auth.currentUser){ mostrarErrorAdmin(); return; }
+    const tbody=document.getElementById("tbodyAdmin");
+    const errorBox=document.getElementById("adminError");
+    const vacioBox=document.getElementById("adminVacio");
+    const tablaWrap=document.getElementById("adminTablaWrap");
+    try{
+        const snap=await db.ref("promotores").once("value");
+        const datos=snap.val()||{};
+        const lista=Object.keys(datos).map(function(uid){
+            const p=datos[uid]||{};
+            const tiendaTexto=p.tienda||formatearTiendaTexto(p.determinante,p.cadena,p.tiendaNombre);
+            const latRaw=(p.latitud!=null?p.latitud:(p.lat!=null?p.lat:(p.ubicacion&&p.ubicacion.latitud!=null?p.ubicacion.latitud:(p.ubicacion?p.ubicacion.lat:null))));
+            const lngRaw=(p.longitud!=null?p.longitud:(p.lng!=null?p.lng:(p.ubicacion&&p.ubicacion.longitud!=null?p.ubicacion.longitud:(p.ubicacion?p.ubicacion.lng:null))));
+            const latNum=Number(latRaw), lngNum=Number(lngRaw);
+            const tieneUbicacion=latRaw!=null&&lngRaw!=null&&latRaw!==""&&lngRaw!==""&&isFinite(latNum)&&isFinite(lngNum);
+            return {
+                nombre:String(p.nombre||"Sin nombre"),
+                tienda:tiendaTexto||"—",
+                ventas:Number(p.ventas)||0,
+                ultimaConexion:Number(p.ultimaConexion)||0,
+                latitud:tieneUbicacion?latNum:null,
+                longitud:tieneUbicacion?lngNum:null
+            };
+        });
+        lista.sort(function(a,b){ return b.ventas-a.ventas || a.nombre.localeCompare(b.nombre); });
+        if(errorBox) errorBox.classList.add("hidden");
+        const ahora=Date.now();
+        const conectados=lista.filter(function(p){ return p.ultimaConexion && (ahora-p.ultimaConexion)<CONECTADO_LIMITE_MS; }).length;
+        const totalVentasEquipo=lista.reduce(function(s,p){ return s+p.ventas; },0);
+        const elTotal=document.getElementById("adminTotalPromotores"); if(elTotal) elTotal.textContent=lista.length;
+        const elConn=document.getElementById("adminConectados"); if(elConn) elConn.textContent=conectados;
+        const elVentas=document.getElementById("adminTotalVentas"); if(elVentas) elVentas.textContent=totalVentasEquipo;
+        if(lista.length===0){
+            if(vacioBox) vacioBox.classList.remove("hidden");
+            if(tablaWrap) tablaWrap.classList.add("hidden");
+            return;
+        }
+        if(vacioBox) vacioBox.classList.add("hidden");
+        if(tablaWrap) tablaWrap.classList.remove("hidden");
+        if(tbody){
+            tbody.innerHTML=lista.map(function(p){
+                const conectado=p.ultimaConexion && (ahora-p.ultimaConexion)<CONECTADO_LIMITE_MS;
+                const estadoHTML=conectado
+                    ? '<span class="estado"><span class="dot dot-on"></span>Conectado</span>'
+                    : '<span class="estado"><span class="dot dot-off"></span>Desconectado</span>';
+                const ubicacionHTML=(p.latitud!=null&&p.longitud!=null)
+                    ? '<a class="admin-mapa" href="https://www.google.com/maps?q='+encodeURIComponent(p.latitud+","+p.longitud)+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-location-dot"></i> Ver en mapa</a>'
+                    : '<span class="admin-sin-ubicacion">Sin ubicación</span>';
+                return "<tr><td><strong>"+escapeHTML(p.nombre)+"</strong></td><td>"+escapeHTML(p.tienda)+"</td><td class=\"num\">"+p.ventas+"</td><td>"+estadoHTML+"</td><td>"+escapeHTML(formatearUltimaConexion(p.ultimaConexion))+"</td><td>"+ubicacionHTML+"</td></tr>";
+            }).join("");
+        }
+        if(manual) mostrarToast("Lista de promotores actualizada.");
+    }catch(e){
+        console.error("No se pudo leer la lista de promotores:", e);
+        mostrarErrorAdmin();
+        if(manual) mostrarToast("No se pudo leer la lista de promotores.", true);
+    }
+}
+function mostrarErrorAdmin(){
+    const errorBox=document.getElementById("adminError");
+    const tbody=document.getElementById("tbodyAdmin");
+    const tablaWrap=document.getElementById("adminTablaWrap");
+    const vacioBox=document.getElementById("adminVacio");
+    if(vacioBox) vacioBox.classList.add("hidden");
+    if(tablaWrap) tablaWrap.classList.remove("hidden");
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,.6)">Sin datos para mostrar.</td></tr>';
+    if(errorBox){
+        errorBox.textContent="No se pudo leer la lista de promotores. Revisa las reglas de Firebase: la cuenta de administrador necesita permiso de lectura sobre la ruta «promotores» y cada promotor permiso de escritura sobre su propio registro (promotores/<su uid>). Toca ACTUALIZAR para intentarlo de nuevo.";
+        errorBox.classList.remove("hidden");
+    }
 }
 
 // VENTAS
@@ -591,6 +1419,10 @@ fReg.addEventListener("submit", async function(e){
     const venta={ id:Date.now().toString(), sincronizado:false, usuarioUID:user.uid, usuarioEmail:user.email, "NUM. CELULAR":telefono, "IMEI":imeiVal||"-", "ICCID":icc, "Renuevate / Kit / Chip / Porta":iTipo.value, "# TIENDA / Determinante":iTiendaNum.value.trim(), "SOLO NOMBRE DE LA CADENA":iCadena.value.trim(), "SOLO NOMBRE DE TIENDA SIN CADENA":iTiendaNombre.value.trim(), "NOMBRE COMPLETO PROMOTOR":iProm.value.trim(), "FECHA DE ACTIVACION":iFec.value.trim(), "MARCA":iMarca.value.trim()||"-", "MODELO":iMod.value.trim()||"-", fechaCreacion:Date.now() };
     const lista=obtenerVentas(); lista.unshift(venta); localStorage.setItem("ventas_save",JSON.stringify(lista));
     cargarVentas(); fReg.reset(); iFec.value=fechaActual(); ajustarCampos(); mostrarToast("Venta guardada localmente.");
+    // La tienda de la venta registrada pasa a ser su tienda guardada.
+    tiendaActual={determinante:venta["# TIENDA / Determinante"]||tiendaActual.determinante, cadena:tiendaActual.cadena, tiendaNombre:venta["SOLO NOMBRE DE TIENDA SIN CADENA"]||tiendaActual.tiendaNombre};
+    guardarTiendaEnLocal(); aplicarTiendaEnUI();
+    publicarPresenciaPromotor(); actualizarVisibilidadAdmin();
     if(navigator.onLine) await sincronizarVenta(venta);
 });
 function obtenerVentas(){ try{ return JSON.parse(localStorage.getItem("ventas_save")||"[]"); }catch(e){ return []; } }
@@ -638,6 +1470,7 @@ async function eliminarVenta(id){
         try{ await db.ref("ventas/"+auth.currentUser.uid+"/"+id).remove(); }catch(e){ console.error(e); }
     }
     cargarVentas(); mostrarToast("Venta eliminada.");
+    publicarPresenciaPromotor(); actualizarVisibilidadAdmin();
 }
 // Descarga robusta: XLSX.writeFile falla en silencio en varios celulares y
 // webviews; en su lugar se genera el archivo como Blob y se descarga con un
@@ -794,6 +1627,8 @@ async function cargarComisionesFirebase(){
         if(comisionesFilas.length===0) comisionesFilas=filasInicialesComisiones();
     }
     cargarComisiones();
+    if(!tiendaActual.determinante && !tiendaActual.tiendaNombre) cargarTiendaPromotor();
+    publicarPresenciaPromotor(); actualizarVisibilidadAdmin();
 }
 function importarComisiones(event){
     const archivo=event.target.files&&event.target.files[0];
@@ -876,7 +1711,10 @@ function confirmarAccion(){ const accion=accionConfirmada; cerrarConfirm(); if(a
     }
 })();
 cargarComisiones();
-window.addEventListener("load", inicio);
+// Arranque: se cargan las librerías (con respaldo) y luego se inicia la app.
+// Ya no se espera al evento "load" de la ventana: si un recurso externo se
+// quedaba colgado, ese evento tardaba y la app no arrancaba nunca.
+if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", arrancar); } else { arrancar(); }
 </script>
 </body>
 </html>
