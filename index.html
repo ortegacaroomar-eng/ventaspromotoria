@@ -219,6 +219,8 @@ table.admin-table tbody tr:last-child td{border-bottom:0}
 table.admin-table tr.admin-grupo td{background:rgba(255,195,0,.10);border-bottom:1.5px solid rgba(255,255,255,.2);padding:10px 7px}
 .admin-grupo-flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .admin-grupo-nombre{font-weight:800;color:#fff;font-size:13.5px}
+.admin-grupo-ubicacion{margin-top:7px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.85)}
+.admin-grupo-ubicacion .admin-grupo-ubicacion-titulo{font-weight:800;color:var(--yellow);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
 .btn-admin-excel{display:inline-flex;align-items:center;gap:7px;background:#217346;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
 .btn-admin-excel:hover{background:#1a5c38}
 .btn-admin-excel:focus-visible{outline:3px solid rgba(255,195,0,.55);outline-offset:2px}
@@ -322,7 +324,7 @@ table.admin-table tr.admin-grupo td{background:rgba(255,195,0,.10);border-bottom
                     <tbody id="tbodyAdmin"><tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,.6)">Cargando activaciones…</td></tr></tbody>
                 </table>
             </div>
-            <p class="small" style="margin-top:12px;text-align:left">Aquí solo se ve, de cada activación de los promotores, el tipo (KIT, PORTA, CHIP o RENUEVATE), el número de celular, el IMEI del equipo y la ubicación GPS del promotor: su domicilio en texto con el enlace «Ver en mapa» (si no dio el permiso de ubicación, su activación muestra «Sin ubicación»). El ICCID y los demás datos de la venta no se publican en este registro: cada promotor solo puede escribir sus propias activaciones y solo la cuenta del administrador puede leerlas. Con el botón «Descargar Excel» de cada promotor se descarga su formato vacío oficial de 500 filas (Hoja1 A1:L500), ya con su determinante, su nombre completo y el mes y año en curso; ese archivo no lleva ninguna venta.</p>
+            <p class="small" style="margin-top:12px;text-align:left">Junto al nombre de cada promotor se ve la tienda que registró al iniciar sesión (determinante, cadena y nombre de tienda) y su última ubicación GPS conocida: su domicilio en texto con el enlace «Ver en mapa», tomada de su registro al compartir su ubicación y, si ahí no hay, de la ubicación capturada al registrar su venta más reciente (si nunca ha compartido su ubicación, dice «Sin ubicación»). Debajo, de cada activación de los promotores, solo se ve el tipo (KIT, PORTA, CHIP o RENUEVATE), el número de celular, el IMEI del equipo y la ubicación GPS de esa activación: su domicilio en texto con el enlace «Ver en mapa» (si no dio el permiso de ubicación, su activación muestra «Sin ubicación»). El ICCID y los demás datos de la venta no se publican en este registro: cada promotor solo puede escribir sus propias activaciones y solo la cuenta del administrador puede leerlas. Con el botón «Descargar Excel» de cada promotor se descarga el formato exacto del archivo oficial (Hoja1, los 12 encabezados y los mismos anchos), llenado con las ventas de ese promotor tal como se reflejan en este panel: número, IMEI, tipo, su tienda (determinante, cadena y nombre de tienda), su nombre y la fecha de activación; las filas después de su última venta quedan vacías, como en el archivo compartido. El ICCID, la marca, el modelo y el registro no se publican en este registro, así que esas columnas del Excel quedan vacías. La descarga del formato vacío de 500 filas es otra: la que cada promotor hace desde su propia sección de comisiones, y esa sigue vacía, sin ventas de nadie.</p>
         </div>
     </div>
 
@@ -1672,9 +1674,11 @@ function promotorEstaConectado(p, ahora){
     return !!(p.ultimaConexion && (ahora-p.ultimaConexion)<CONECTADO_LIMITE_MS);
 }
 // Datos para el botón «Descargar Excel» de cada promotor del panel:
-// uid -> {nombre, determinante}, tomados de promotores/<uid> al cargar
-// el panel. El Excel se genera con generarFormatoComisionesXLSX, la
-// misma función del formato vacío oficial de 500 filas.
+// uid -> {nombre, determinante, cadena, tiendaNombre, domicilio,
+// latitud, longitud, activaciones}, tomados de promotores/<uid> y de
+// activaciones/<uid> al cargar el panel. Con ellos se genera el Excel
+// DE ESE PROMOTOR con sus activaciones (no el formato vacío: ese es
+// solo la descarga de la sección de comisiones de cada promotor).
 let adminExcelPromotores={};
 async function cargarPanelAdmin(manual){
     const box=document.getElementById("adminBox");
@@ -1704,6 +1708,8 @@ async function cargarPanelAdmin(manual){
                 uid:uid,
                 nombre:String(p.nombre||p.usuario||"Sin nombre"),
                 determinante:String(p.determinante||"").trim(),
+                cadena:String(p.cadena||"").trim(),
+                tiendaNombre:String(p.tiendaNombre||"").trim(),
                 latitud:tieneUbicacion?latNum:null,
                 longitud:tieneUbicacion?lngNum:null,
                 domicilio:String(p.domicilio||"").trim(),
@@ -1712,7 +1718,7 @@ async function cargarPanelAdmin(manual){
         });
         Object.keys(actDatos).forEach(function(uid){
             const porVenta=actDatos[uid]||{};
-            if(!grupos[uid]) grupos[uid]={uid:uid, nombre:"Sin nombre", determinante:"", latitud:null, longitud:null, domicilio:"", activaciones:[]};
+            if(!grupos[uid]) grupos[uid]={uid:uid, nombre:"Sin nombre", determinante:"", cadena:"", tiendaNombre:"", latitud:null, longitud:null, domicilio:"", activaciones:[]};
             Object.keys(porVenta).forEach(function(id){
                 const a=porVenta[id]||{};
                 const latNum=Number(a.latitud), lngNum=Number(a.longitud);
@@ -1733,7 +1739,7 @@ async function cargarPanelAdmin(manual){
         const lista=Object.keys(grupos).map(function(uid){ return grupos[uid]; });
         lista.sort(function(a,b){ return a.nombre.localeCompare(b.nombre); });
         adminExcelPromotores={};
-        lista.forEach(function(g){ adminExcelPromotores[g.uid]={nombre:g.nombre, determinante:g.determinante}; });
+        lista.forEach(function(g){ adminExcelPromotores[g.uid]={nombre:g.nombre, determinante:g.determinante, cadena:g.cadena, tiendaNombre:g.tiendaNombre, domicilio:g.domicilio, latitud:g.latitud, longitud:g.longitud, activaciones:g.activaciones}; });
         if(errorBox) errorBox.classList.add("hidden");
         if(lista.length===0){
             if(vacioBox) vacioBox.classList.remove("hidden");
@@ -1744,9 +1750,37 @@ async function cargarPanelAdmin(manual){
         if(tablaWrap) tablaWrap.classList.remove("hidden");
         if(tbody){
             tbody.innerHTML=lista.map(function(g){
-                // Fila de grupo: el nombre del promotor y, junto a él,
-                // su botón «Descargar Excel» con su formato vacío.
-                let html='<tr class="admin-grupo"><td colspan="4"><div class="admin-grupo-flex"><span class="admin-grupo-nombre">'+escapeHTML(g.nombre)+'</span><button type="button" class="btn-admin-excel" onclick="descargarExcelPromotorAdmin(\''+escapeHTML(g.uid)+'\')"><i class="fa-solid fa-file-excel"></i> Descargar Excel</button></div></td></tr>';
+                // Última ubicación conocida DEL PROMOTOR (no de una
+                // activación): la de su registro en promotores/<uid>,
+                // que se actualiza cuando comparte su ubicación al
+                // entrar. Si ese registro no trae GPS, se usa la
+                // ubicación capturada al registrar su venta más
+                // reciente (las activaciones ya vienen ordenadas de la
+                // más nueva a la más vieja). Se ve su domicilio en
+                // texto y el enlace «Ver en mapa»; si no hay ninguna
+                // ubicación, se muestra «Sin ubicación».
+                let pLat=g.latitud, pLng=g.longitud, pDom=g.domicilio;
+                if(pLat==null||pLng==null){
+                    for(let i=0;i<g.activaciones.length;i++){
+                        const act=g.activaciones[i];
+                        if(act.latitud!=null&&act.longitud!=null){ pLat=act.latitud; pLng=act.longitud; pDom=act.domicilio||pDom; break; }
+                    }
+                }
+                const ubicacionPromotorHTML=(pLat!=null&&pLng!=null)
+                    ? '<span class="admin-domicilio">'+escapeHTML(pDom||DOMICILIO_NO_DISPONIBLE)+'</span><br><a class="admin-mapa" href="https://www.google.com/maps?q='+encodeURIComponent(pLat+","+pLng)+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-location-dot"></i> Ver en mapa</a>'
+                    : '<span class="admin-sin-ubicacion">Sin ubicación</span>';
+                // La tienda que el promotor escribió al iniciar sesión
+                // (determinante, cadena y nombre de tienda), tomada de
+                // su registro en promotores/<uid>: es la que se refleja
+                // junto a sus ventas y la que lleva su Excel.
+                const tiendaTexto=formatearTiendaTexto(g.determinante, g.cadena, g.tiendaNombre);
+                const tiendaPromotorHTML=tiendaTexto
+                    ? '<span class="admin-domicilio">'+escapeHTML(tiendaTexto)+'</span>'
+                    : '<span class="admin-sin-ubicacion">Sin tienda registrada</span>';
+                // Fila de grupo: el nombre del promotor, la tienda y la
+                // ubicación que registró al entrar, y su botón
+                // «Descargar Excel» con el Excel de sus ventas.
+                let html='<tr class="admin-grupo"><td colspan="4"><div class="admin-grupo-flex"><span class="admin-grupo-nombre">'+escapeHTML(g.nombre)+'</span><button type="button" class="btn-admin-excel" onclick="descargarExcelPromotorAdmin(\''+escapeHTML(g.uid)+'\')"><i class="fa-solid fa-file-excel"></i> Descargar Excel</button></div><div class="admin-grupo-ubicacion"><span class="admin-grupo-ubicacion-titulo">Tienda</span>'+tiendaPromotorHTML+'</div><div class="admin-grupo-ubicacion"><span class="admin-grupo-ubicacion-titulo">Ubicación del promotor</span>'+ubicacionPromotorHTML+'</div></td></tr>';
                 if(!g.activaciones.length){
                     return html+'<tr><td colspan="4" class="admin-sin-activaciones">Sin activaciones registradas.</td></tr>';
                 }
@@ -1789,24 +1823,43 @@ function mostrarErrorAdmin(){
     }
 }
 // Botón «Descargar Excel» junto a cada promotor del panel: descarga el
-// MISMO formato vacío oficial de 500 filas que genera la app (Hoja1
-// A1:L500, los 12 encabezados exactos, anchos del formato y encabezado
-// en negrita), prellenado con los datos de ESE promotor: su determinante
-// en la columna E, su nombre completo en la H y el mes y año en curso en
-// la I. El archivo no lleva ninguna venta, solo el formato.
+// formato EXACTO del archivo compartido por Omar (Hoja1 A1:L500, los
+// 12 encabezados exactos, los mismos anchos de columna y el encabezado
+// en negrita), pero LLENADO con las ventas de ese promotor tal como se
+// reflejan en el panel, en el mismo orden del panel y sin ordenarlas
+// de otra forma: A número, B IMEI, D tipo, E determinante, F cadena,
+// G nombre de tienda, H nombre del promotor e I fecha de activación
+// (DD/MM/AAAA). La C (ICCID), J (MARCA), K (MODELO) y L (REGISTRO)
+// quedan vacías porque esos datos no se publican en el registro del
+// administrador. Las filas después de la última venta quedan vacías,
+// como en el archivo compartido. Es SOLO esta descarga del panel: la
+// de la sección de comisiones de cada promotor sigue siendo el formato
+// vacío de 500 filas, sin ventas.
 function descargarExcelPromotorAdmin(uid){
     const datos=adminExcelPromotores[uid];
     if(!datos){ mostrarToast("No se encontraron los datos de ese promotor. Toca ACTUALIZAR e inténtalo de nuevo.", true); return; }
-    const ahora=new Date();
-    const pre={
-        determinante:String(datos.determinante||"").trim(),
-        nombre:String(datos.nombre||"").trim(),
-        mesAnio:String(ahora.getMonth()+1).padStart(2,"0")+"/"+ahora.getFullYear()
-    };
+    const acts=Array.isArray(datos.activaciones)?datos.activaciones:[];
+    if(!acts.length){ mostrarToast("Ese promotor todavía no tiene ventas registradas en el panel.", true); return; }
     try{
-        const base=(pre.nombre||"promotor").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-        descargarBlob(generarFormatoComisionesXLSX(pre),"formato-"+(base||"promotor")+".xlsx");
-        mostrarToast("Formato de "+(pre.nombre||"el promotor")+" generado: Hoja1 con 500 filas. Revisa tus descargas.");
+        const filas=acts.map(function(a){
+            return [
+                String(a.numero||""),
+                String(a.imei||""),
+                "",
+                String(a.tipo||""),
+                String(datos.determinante||""),
+                String(datos.cadena||""),
+                String(datos.tiendaNombre||""),
+                String(datos.nombre||""),
+                a.fechaRegistro?formatearFechaSolo(a.fechaRegistro):"",
+                "",
+                "",
+                ""
+            ];
+        });
+        const base=(String(datos.nombre||"promotor")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+        descargarBlob(generarFormatoComisionesXLSX(null, filas),"comisiones-"+(base||"promotor")+".xlsx");
+        mostrarToast("Excel de "+(datos.nombre||"el promotor")+" generado: el formato oficial con sus "+filas.length+" ventas. Revisa tus descargas.");
     }catch(e){
         console.error(e);
         mostrarToast("No se pudo generar el Excel de ese promotor.", true);
@@ -2158,11 +2211,17 @@ function zipSinCompresion(archivos){
     return out;
 }
 function escaparXML(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function generarFormatoComisionesXLSX(prefill){
-    // Sin argumento: el prefill es el del promotor que descarga (su
-    // sesión). Con argumento {determinante, nombre, mesAnio}: el del
-    // promotor elegido en el panel ADMINISTRADOR, con su botón
-    // «Descargar Excel». El formato generado es el mismo en ambos casos.
+function generarFormatoComisionesXLSX(prefill, filasVentas){
+    // El formato es siempre el exacto del archivo compartido por Omar:
+    // Hoja1 A1:L500, los 12 encabezados exactos, los mismos anchos y el
+    // encabezado en negrita. Sin filasVentas (la descarga de la sección
+    // de comisiones de cada promotor): el formato VACÍO, con solo su
+    // determinante (E), su nombre (H) y el mes/año (I) prellenados en
+    // cada fila. Con filasVentas (el botón «Descargar Excel» del panel
+    // ADMINISTRADOR): las primeras filas llevan las ventas de ese
+    // promotor, una por fila con las 12 columnas del formato, y las
+    // filas después de la última venta quedan vacías, como en el
+    // archivo compartido.
     const pre=prefill||datosPrefillFormato();
     const letras=["A","B","C","D","E","F","G","H","I","J","K","L"];
     // Anchos exactos del formato (los del archivo de Omar): A 12.24,
@@ -2177,14 +2236,19 @@ function generarFormatoComisionesXLSX(prefill){
         filas+='<c r="'+letras[c]+'1" s="2" t="inlineStr"><is><t xml:space="preserve">'+escaparXML(h)+'</t></is></c>';
     });
     filas+='</row>';
-    // Filas 2 a 500: vacías, salvo E (determinante), H (promotor) e I
-    // (mes/año) prellenados con los datos de quien descarga.
+    // Filas 2 a 500. En modo vacío: solo E (determinante), H (promotor)
+    // e I (mes/año) prellenados con los datos de quien descarga. En modo
+    // con ventas: cada venta ocupa su fila con sus 12 valores y las
+    // filas después de la última venta quedan completamente vacías.
     const valoresFila=["","","","",pre.determinante,"","",pre.nombre,pre.mesAnio,"","",""];
+    const filaVacia=["","","","","","","","","","","",""];
+    const conVentas=Array.isArray(filasVentas);
     for(let r=2;r<=500;r++){
+        const valores=conVentas?(filasVentas[r-2]||filaVacia):valoresFila;
         filas+='<row r="'+r+'" spans="1:12">';
         for(let c=0;c<12;c++){
             const ref=letras[c]+r;
-            const v=valoresFila[c];
+            const v=valores[c];
             if(v) filas+='<c r="'+ref+'" s="1" t="inlineStr"><is><t xml:space="preserve">'+escaparXML(v)+'</t></is></c>';
             else filas+='<c r="'+ref+'" s="1"/>';
         }
