@@ -11,8 +11,8 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,16 +60,40 @@ button:active{transform:scale(.985)}
 .btn-google{background:#fff;color:#1f2937;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #e5e7eb;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .btn-logout{position:absolute;right:20px;top:28px;width:auto;min-height:38px;padding:8px 14px;background:rgba(255,255,255,.10);backdrop-filter:blur(10px);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;font-size:12.5px;z-index:5;box-shadow:none;margin:0}
 .btn-logout:hover{background:rgba(220,38,38,.92);border-color:transparent}
-/* Login */
-.login{max-width:400px;margin:48px auto;padding:36px 28px 28px;background:#fff;color:var(--ink);border-radius:28px;text-align:center;box-shadow:0 24px 60px rgba(0,10,30,.45);width:calc(100% - 32px);position:relative}
-.login h2{color:var(--blue-800);font-size:24px;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
-.login p{margin:0 0 8px}
-.login label{text-align:left;color:var(--blue-800)}
-.login input{color:var(--ink);background:#f1f5f9;border-color:#e2e8f0;min-height:52px}
-.login input::placeholder{color:#94a3b8}
-.login input:focus{background:#fff;border-color:var(--blue-500);box-shadow:0 0 0 4px rgba(0,119,182,.14)}
-.login .btn-main{margin-top:8px}
-.login button[onclick*="toggleRegistro"]{min-height:auto}
+/* Login — estilo Telcel Portabilidad: fondo claro, logo azul arriba,
+   campos con icono y botón azul grande INGRESAR (solo pantalla de acceso) */
+body:has(#loginBox:not(.hidden)){background:#e9eef5}
+body:has(#loginBox:not(.hidden))::before{display:none}
+.login{max-width:440px;width:100%;margin:0 auto;min-height:100dvh;padding:46px 30px 30px;background:#fcfdff;color:var(--ink);text-align:center;position:relative;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:560px){
+  .login{margin:30px auto;min-height:0;border-radius:26px;box-shadow:0 24px 60px rgba(0,30,70,.22)}
+}
+.login-logo{font-size:58px;line-height:1;font-weight:800;font-style:italic;letter-spacing:-.05em;color:#003da5;margin:2px 0 0}
+.login-brand-sub{margin:8px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7c8da6}
+.login h2{color:#0f2a52;font-size:22px;letter-spacing:-.02em;margin:30px 0 2px;font-weight:800}
+.login-hint{margin:0;font-size:13px;color:#64748b;line-height:1.5}
+.login-label{display:block;text-align:left;margin:22px 0 0;color:#475569;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none}
+.login-field{display:flex;align-items:center;gap:12px;border-bottom:2px solid #ccd6e4;padding:0 2px;transition:border-color .18s}
+.login-field:focus-within{border-bottom-color:#003da5}
+.login-field i{flex:0 0 26px;width:26px;text-align:center;font-size:19px;color:#9aa9bd}
+.login-field:focus-within i{color:#003da5}
+.login .login-field input{flex:1;min-width:0;border:0;border-radius:0;background:transparent;color:var(--ink);min-height:50px;padding:12px 0;margin:0;font-size:15.5px;font-weight:600;box-shadow:none}
+.login .login-field input::placeholder{color:#94a3b8;font-weight:500}
+.login .login-field input:hover{border:0}
+.login .login-field input:focus{background:transparent;border:0;box-shadow:none;outline:none}
+.btn-ingresar{margin:38px -30px 0;width:calc(100% + 60px);min-height:62px;padding:16px 18px;border:0;border-radius:0;background:linear-gradient(180deg,#0060be,#003da5);color:#fff;font-size:16.5px;font-weight:800;letter-spacing:.12em;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s,transform .15s}
+.btn-ingresar:hover{filter:brightness(1.07)}
+.btn-ingresar:active{transform:scale(.99)}
+.btn-ingresar:focus-visible{outline:3px solid rgba(0,61,165,.45);outline-offset:-3px}
+.btn-registro{margin:18px 0 0;width:100%;min-height:56px;padding:14px 16px;background:#e9f2fe;color:#003da5;border:1.5px solid #b7d0f3;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:none;transition:background .15s,transform .15s}
+.btn-registro:hover{background:#dbeafe}
+.btn-registro:active{transform:scale(.985)}
+.btn-registro:focus-visible{outline:3px solid rgba(0,61,165,.4);outline-offset:2px}
+.login-divider{display:flex;align-items:center;gap:12px;color:#94a3b8;font-size:12px;font-weight:700;margin:18px 0 4px}
+.login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:#e2e8f0}
+.btn-google-login{background:transparent;color:#5b6b82;border:0;box-shadow:none;font-size:13.5px;font-weight:700;min-height:44px;margin:0;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-family:inherit;border-radius:10px}
+.btn-google-login:hover{background:#f1f5f9;filter:none}
+.btn-google-login:focus-visible{outline:3px solid rgba(0,61,165,.35);outline-offset:2px}
 /* Status */
 .connection{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;padding:9px 14px;border-radius:999px;font-size:12.5px;font-weight:700;margin-bottom:12px;border:1px solid transparent;width:fit-content;margin-left:auto;margin-right:auto}
 .online{background:rgba(34,197,94,.16);color:#86efac;border-color:rgba(34,197,94,.22)}
@@ -89,21 +113,19 @@ button:active{transform:scale(.985)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:14px;border-top:1px solid rgba(255,255,255,.10);padding-top:14px;word-break:break-word;line-height:1.45}
 .grid b{display:block;color:var(--yellow);font-size:9.5px;letter-spacing:.07em;margin-bottom:3px}
 .small{font-size:11.5px;line-height:1.55;color:var(--muted);text-align:center}
-#canvasWrapper{width:100%;display:flex;justify-content:center;margin:18px 0}
-#collageCanvas{width:100%;max-width:480px;aspect-ratio:1/1;background:#0b1220;border-radius:22px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.12);touch-action:none;user-select:none;-webkit-user-select:none}
-.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.fotoItem{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#0b1220;border:2px solid transparent;cursor:pointer}
-.fotoItem.selected{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,195,0,.28)}
-.fotoItem img{width:100%;height:100%;object-fit:cover;display:block}
-.fotoItem button{position:absolute;width:28px;height:28px;min-height:28px;padding:0;right:6px;top:6px;border-radius:50%;background:#dc2626;color:#fff;margin:0;font-size:16px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-.templategrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.templategrid button{margin:0;padding:12px 3px;min-height:48px;font-size:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:14px;box-shadow:none}
-.templategrid button.active{background:var(--yellow);color:var(--blue-800);border-color:transparent;box-shadow:0 6px 16px rgba(255,195,0,.26)}
-.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.toolgrid button{margin:0;min-height:50px;font-size:13.5px}
-.colorrow{display:flex;gap:10px}
-.colorrow button{flex:1;margin:0;height:48px;min-height:48px;padding:0;border-radius:14px;border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.22)}
-.selected-info{text-align:center;color:var(--yellow);font-size:12.5px;font-weight:700;margin-top:12px;background:rgba(255,195,0,.10);border:1px solid rgba(255,195,0,.16);padding:9px 12px;border-radius:999px}
+.imei-row{display:flex;gap:10px;align-items:flex-start}
+.imei-row input{flex:1;min-width:0}
+.btn-scan{width:auto;flex:0 0 auto;margin:6px 0 4px;padding:0 16px;min-height:50px;border-radius:14px;background:var(--yellow);color:#002855;font-size:13px;box-shadow:0 6px 16px rgba(255,195,0,.25)}
+.btn-scan i{font-size:17px}
+.scanner-overlay{position:fixed;inset:0;background:rgba(2,12,27,.92);z-index:11000;display:flex;align-items:center;justify-content:center;padding:16px}
+.scanner-box{background:#0a2547;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:20px 18px;width:100%;max-width:420px;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.scanner-box h3{margin:0 0 4px;font-size:18px;color:#fff}
+.scanner-box p{margin:0 0 12px;font-size:13px;color:rgba(255,255,255,.75);line-height:1.5}
+.scanner-video-wrap{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.scanner-video-wrap video{width:100%;height:100%;object-fit:cover;display:block}
+.scanner-frame{position:absolute;inset:18% 8%;border:3px solid var(--yellow);border-radius:12px;pointer-events:none;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
+.scanner-status{font-size:13px;font-weight:700;color:var(--yellow);margin:12px 0 4px;min-height:20px;line-height:1.45}
+.scanner-box .btn-cancel{margin-top:10px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:14px 18px;border-radius:16px;z-index:9999;box-shadow:0 16px 36px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);font-size:13.5px;font-weight:600;max-width:calc(100vw - 32px);width:max-content;text-align:center}
 .toast.error{background:#991b1b}
 .divider{height:1px;background:#e5e7eb;margin:18px 0}
@@ -113,6 +135,20 @@ button:active{transform:scale(.985)}
 .modal-actions{display:flex;gap:10px}
 .modal-actions button{margin:0;flex:1}
 .btn-download{display:block;text-align:center;text-decoration:none;padding:14px;border-radius:16px;font-weight:800;margin-bottom:10px;font-size:14px}
+.tool-links{display:flex;flex-direction:column;gap:12px}
+.btn-tool{display:flex;align-items:center;gap:14px;text-decoration:none;border-radius:18px;padding:16px 16px;min-height:72px;color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:var(--shadow-soft);transition:transform .15s,filter .15s}
+.btn-tool:active{transform:scale(.985)}
+.btn-tool:hover{filter:brightness(1.06)}
+.btn-tool:focus-visible{outline:3px solid rgba(255,195,0,.55);outline-offset:2px}
+.btn-tool .tool-icon{width:48px;height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-size:22px}
+.btn-tool .tool-text{flex:1;min-width:0;text-align:left;line-height:1.3}
+.btn-tool .tool-text strong{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em}
+.btn-tool .tool-text span{display:block;font-size:12.5px;opacity:.88;font-weight:600;margin-top:2px}
+.btn-tool .tool-arrow{flex:0 0 auto;font-size:16px;opacity:.9}
+.btn-tool-payjoy{background:linear-gradient(180deg,#00a9a5,#007f7c)}
+.btn-tool-payjoy .tool-icon{background:rgba(255,255,255,.20);color:#fff}
+.btn-tool-telcel{background:linear-gradient(180deg,var(--blue-400),var(--blue-700))}
+.btn-tool-telcel .tool-icon{background:var(--yellow);color:var(--blue-800)}
 /* Comisiones — hoja de cálculo tipo Excel (solo esta sección) */
 .card-excel{background:#fff;color:#000;border:1px solid #c9c9c9;box-shadow:0 10px 28px rgba(0,8,20,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
 .card-excel .section-title{color:#111}
@@ -156,7 +192,8 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
   .card{padding:20px 16px;border-radius:22px}
   .stat{padding:14px 12px}
   .stat strong{font-size:24px}
-  .login{margin:28px auto;padding:30px 22px 24px}
+  .login{padding:38px 22px 26px}
+  .btn-ingresar{margin-left:-22px;margin-right:-22px;width:calc(100% + 44px)}
   .grid{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -165,14 +202,24 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
 <body>
 
 <div id="loginBox" class="login">
-    <h2 id="tituloAuth">Acceso Sistema</h2>
-    <p style="font-size:12px;color:#666">Sistema de ventas Telcel</p>
-    <input id="u" type="email" placeholder="Correo electrónico" autocomplete="email">
-    <input id="p" type="password" placeholder="Contraseña" autocomplete="current-password">
-    <button class="btn-main" onclick="entrar()"><i class="fa-solid fa-right-to-bracket"></i> ENTRAR</button>
-    <button class="btn-google" onclick="entrarGoogle()"><i class="fa-brands fa-google" style="color:#EA4335"></i> Continuar con Google</button>
-    <div class="divider"></div>
-    <button style="background:none;color:#003566;font-size:12px" onclick="toggleRegistro()" id="btnT">¿No tienes cuenta? Regístrate</button>
+    <div class="login-logo" aria-label="Telcel">telcel</div>
+    <p class="login-brand-sub">Sistema de Ventas Telcel</p>
+    <h2 id="tituloAuth">Iniciar sesión</h2>
+    <p class="login-hint" id="loginHint">Ingresa con tu correo y contraseña</p>
+    <label class="login-label" for="u">Usuario</label>
+    <div class="login-field">
+        <i class="fa-solid fa-user" aria-hidden="true"></i>
+        <input id="u" type="email" placeholder="Tu correo electrónico" autocomplete="email">
+    </div>
+    <label class="login-label" for="p">Contraseña</label>
+    <div class="login-field">
+        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+        <input id="p" type="password" placeholder="Contraseña" autocomplete="current-password">
+    </div>
+    <button type="button" class="btn-ingresar" id="btnEntrar" onclick="entrar()">INGRESAR</button>
+    <button type="button" class="btn-registro" onclick="toggleRegistro()" id="btnT"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> ¿No tienes cuenta? Regístrame</button>
+    <div class="login-divider"><span>o</span></div>
+    <button type="button" class="btn-google-login" onclick="entrarGoogle()"><i class="fa-brands fa-google" style="color:#EA4335" aria-hidden="true"></i> Continuar con Google</button>
 </div>
 
 <div id="appBox" class="app hidden">
@@ -186,6 +233,24 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
         <div class="stat"><strong id="ventasPend">0</strong><span>PENDIENTES</span></div>
     </div>
 
+    <div class="header" style="font-size:17px;margin-top:6px">HERRAMIENTAS DE VENTA</div>
+    <div class="card">
+        <div class="section-title"><i class="fa-solid fa-screwdriver-wrench"></i> VINCULA TU LÍNEA Y PAYJOY</div>
+        <div class="tool-links">
+            <a class="btn-tool btn-tool-payjoy" href="https://app.payjoy.com/accounts/login?afterLogin=https://app.payjoy.com/mx/store/welcome?merchantId=199557" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                <span class="tool-text"><strong>PayJoy — Tienda</strong><span>Inicio de sesión de tienda PayJoy</span></span>
+                <span class="tool-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </a>
+            <a class="btn-tool btn-tool-telcel" href="https://registro.telcel.com/vinculatulinea/#/" target="_blank" rel="noopener noreferrer">
+                <span class="tool-icon"><i class="fa-solid fa-link"></i></span>
+                <span class="tool-text"><strong>Telcel — Vincula tu línea</strong><span>Registro y vinculación de línea Telcel</span></span>
+                <span class="tool-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+            </a>
+        </div>
+        <p class="small" style="margin-top:12px">Cada página se abre en una pestaña nueva, con su propio inicio de sesión.</p>
+    </div>
+
     <form id="fReg">
         <div class="card">
             <div class="section-title"><i class="fa-solid fa-sim-card"></i> DATOS DE ACTIVACIÓN</div>
@@ -196,11 +261,11 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
             <label>NUM. CELULAR</label>
             <input id="iTel" type="tel" inputmode="numeric" maxlength="10" required placeholder="10 dígitos">
             <label>ICCID</label>
-            <input id="iIcc" inputmode="numeric" required placeholder="ICCID (19-20 dígitos)">
+            <div class="imei-row"><input id="iIcc" inputmode="numeric" required placeholder="ICCID (19-20 dígitos)"><button type="button" class="btn-scan" onclick="abrirEscanerICCID()" aria-label="Escanear código de barras del ICCID"><i class="fa-solid fa-barcode"></i> Escanear</button></div><p class="small" style="text-align:left;margin:2px 0 0">Toca <strong style="color:#fff">Escanear</strong> para leer el código de barras del chip con la cámara, o escribe el ICCID a mano.</p>
         </div>
         <div id="seccionEquipo" class="card">
             <div class="section-title"><i class="fa-solid fa-mobile-screen"></i> DATOS DEL EQUIPO</div>
-            <label>IMEI</label><input id="iIme" inputmode="numeric" maxlength="15" placeholder="15 dígitos">
+            <label>IMEI</label><div class="imei-row"><input id="iIme" inputmode="numeric" maxlength="15" placeholder="15 dígitos"><button type="button" class="btn-scan" onclick="abrirEscanerIMEI()" aria-label="Escanear código de barras del IMEI"><i class="fa-solid fa-barcode"></i> Escanear</button></div><p class="small" style="text-align:left;margin:2px 0 0">Toca <strong style="color:#fff">Escanear</strong> para leer el código de barras de la caja con la cámara, o escribe el IMEI a mano.</p>
             <label>MARCA</label><input id="iMarca" placeholder="Ej. Motorola">
             <label>MODELO</label><input id="iMod" placeholder="Ej. Edge 20 Lite">
         </div>
@@ -214,59 +279,10 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
         <button type="submit" class="btn-main"><i class="fa-solid fa-floppy-disk"></i> GUARDAR VENTA</button>
     </form>
 
-    <div class="header" style="font-size:18px;margin-top:30px">📸 EDITOR DE COLLAGE</div>
-    <div class="card">
-        <div class="section-title"><i class="fa-solid fa-images"></i> AGREGAR FOTOGRAFÍAS</div>
-        <input type="file" id="imagenesInput" accept="image/*" multiple onchange="cargarFotos(event)">
-        <div id="fotosPreview" class="fotos"></div>
-        <div id="fotoSeleccionadaInfo" class="selected-info">Ninguna foto seleccionada</div>
-    </div>
-    <div class="card">
-        <div class="section-title"><i class="fa-solid fa-table-cells"></i> PLANTILLA</div>
-        <div class="templategrid">
-            <button type="button" id="tpl1" onclick="setTemplate(1)">1</button>
-            <button type="button" id="tpl2" onclick="setTemplate(2)">2</button>
-            <button type="button" id="tpl4" class="active" onclick="setTemplate(4)">4</button>
-            <button type="button" id="tpl6" onclick="setTemplate(6)">6</button>
-            <button type="button" id="tpl9" onclick="setTemplate(9)">9</button>
-        </div>
-    </div>
-    <div id="canvasWrapper"><canvas id="collageCanvas" width="1200" height="1200"></canvas></div>
-    <div class="card">
-        <div class="section-title"><i class="fa-solid fa-font"></i> TEXTO DEL COLLAGE</div>
-        <label>TEXTO PRINCIPAL</label><input id="textoCollage" placeholder="Ej. VENTA TELCEL" oninput="requestDraw()">
-        <label>SUBTÍTULO</label><input id="subTexto" placeholder="Ej. Bodega Aurrerá" oninput="requestDraw()">
-    </div>
-    <div class="card">
-        <div class="section-title"><i class="fa-solid fa-palette"></i> FONDO</div>
-        <div class="colorrow">
-            <button type="button" style="background:#000000" onclick="cambiarFondo('#000000')" aria-label="Fondo negro"></button>
-            <button type="button" style="background:#ffffff" onclick="cambiarFondo('#ffffff')" aria-label="Fondo blanco"></button>
-            <button type="button" style="background:#003566" onclick="cambiarFondo('#003566')" aria-label="Fondo azul"></button>
-            <button type="button" style="background:#ffc300" onclick="cambiarFondo('#ffc300')" aria-label="Fondo amarillo"></button>
-        </div>
-    </div>
-    <div class="card">
-        <div class="section-title"><i class="fa-solid fa-sliders"></i> CONTROLES</div>
-        <div class="toolgrid">
-            <button type="button" class="btn-dark" onclick="moverFoto(-30,0)">← Izquierda</button>
-            <button type="button" class="btn-dark" onclick="moverFoto(30,0)">Derecha →</button>
-            <button type="button" class="btn-dark" onclick="moverFoto(0,-30)">↑ Arriba</button>
-            <button type="button" class="btn-dark" onclick="moverFoto(0,30)">↓ Abajo</button>
-            <button type="button" class="btn-dark" onclick="zoomFoto(1.1)">🔍 Zoom +</button>
-            <button type="button" class="btn-dark" onclick="zoomFoto(.9)">🔎 Zoom -</button>
-        </div>
-        <p class="small">Toca una foto para seleccionarla. Arrastra con 1 dedo, zoom con 2.</p>
-    </div>
-    <div class="card">
-        <button type="button" class="btn-main" onclick="guardarCollage()"><i class="fa-solid fa-image"></i> GUARDAR COLLAGE</button>
-        <button type="button" class="btn-blue" onclick="compartirCollage()"><i class="fa-solid fa-share-nodes"></i> COMPARTIR</button>
-        <button type="button" class="btn-green" onclick="descargarCollage()"><i class="fa-solid fa-download"></i> DESCARGAR</button>
-    </div>
     <div class="card">
         <div class="section-title"><i class="fa-solid fa-cloud"></i> SINCRONIZACIÓN</div>
         <button type="button" class="btn-blue" onclick="sincronizarPendientes()"><i class="fa-solid fa-arrows-rotate"></i> SINCRONIZAR PENDIENTES</button>
-        <div class="small">Ventas y collages se sincronizan al recuperar internet.</div>
+        <div class="small">Tus ventas se sincronizan al recuperar internet.</div>
     </div>
     <button type="button" class="btn-green" onclick="exportarExcel()"><i class="fa-solid fa-file-excel"></i> DESCARGAR EXCEL</button>
     <div class="header" style="font-size:17px;margin-top:25px">HISTORIAL DE VENTAS</div>
@@ -323,8 +339,21 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
             </table>
         </div>
         <div id="comisionesCount" class="comisiones-count"></div>
-        <div class="comisiones-nota"><strong>Tabla editable de 500 filas:</strong> la hoja va de la <strong>fila 1 (encabezados) a la fila 500</strong> y se carga con los datos guardados en tu cuenta: si ahí ya están tus ventas y tus filas de plantilla, aparecen tal cual, en su fila. Toca cualquier celda para escribir o corregir: los cambios se guardan solos en tu cuenta a los pocos segundos (o usa el botón <strong>GUARDAR CAMBIOS</strong>). Al descargar, obtienes el <strong>Excel completo A1:L500</strong> con todo lo que editaste.</div>
+        <div class="comisiones-nota"><strong>Tabla editable de 500 filas:</strong> la hoja va de la <strong>fila 1 (encabezados) a la fila 500</strong> y se carga con los datos guardados en tu cuenta: si ahí ya están tus ventas y tus filas de plantilla, aparecen tal cual, en su fila. Para incorporar el Excel de noviembre 2026, impórtalo una vez con el botón de arriba: queda guardado en tu cuenta y a partir de ahí aparece tal cual (31 ventas en las filas 2 a 32 y 3 filas de plantilla en las 33 a 35). Toca cualquier celda para escribir o corregir: los cambios se guardan solos en tu cuenta a los pocos segundos (o usa el botón <strong>GUARDAR CAMBIOS</strong>). Al descargar, obtienes el <strong>Excel completo A1:L500</strong> con todo lo que editaste.</div>
         <p class="small" style="margin-top:10px">Desliza hacia los lados para ver las 12 columnas completas y hacia abajo para llegar hasta la fila 500.</p>
+    </div>
+</div>
+
+<div id="scannerOverlay" class="scanner-overlay hidden" role="dialog" aria-modal="true" aria-label="Escanear código de barras">
+    <div class="scanner-box">
+        <h3><i class="fa-solid fa-barcode"></i> <span id="scannerTitle">Escanear IMEI</span></h3>
+        <p id="scannerDesc">Apunta la cámara trasera al código de barras del IMEI impreso en la caja o etiqueta del equipo.</p>
+        <div class="scanner-video-wrap">
+            <video id="scannerVideo" playsinline muted autoplay></video>
+            <div class="scanner-frame"></div>
+        </div>
+        <div id="scannerStatus" class="scanner-status">Abriendo cámara…</div>
+        <button type="button" class="btn-dark btn-cancel" onclick="cerrarEscaner()">Cancelar</button>
     </div>
 </div>
 
@@ -348,27 +377,14 @@ const firebaseConfig = {
     messagingSenderId: "480758010888",
     appId: "1:480758010888:web:e948c54f0217536aa9adbd"
 };
-let db, auth, storage;
+let db, auth;
 let modoReg=false;
-const canvas = document.getElementById("collageCanvas");
-const ctx = canvas.getContext("2d");
-let fotos = [];
-let template = 4;
-let fondo = "#000000";
-let fotoSeleccionada = -1;
-const punteros = new Map();
-let distanciaPinchInicial = null;
-let escalaPinchInicial = 1;
-let ultimoX = 0, ultimoY = 0;
-let rafId = null;
 let accionConfirmada = null;
-
-function requestDraw(){ if(rafId) return; rafId = requestAnimationFrame(()=>{ rafId=null; dibujarCollage(); }); }
 
 function inicio(){
     if(typeof firebase==="undefined"){ mostrarToast("No se pudo cargar Firebase. Revisa tu conexión.", true); return; }
     if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    db = firebase.database(); auth = firebase.auth(); storage = firebase.storage();
+    db = firebase.database(); auth = firebase.auth();
     iFec.value = fechaActual();
     auth.onAuthStateChanged(user => {
         if(user){
@@ -382,15 +398,24 @@ function inicio(){
     window.addEventListener("offline", actualizarConexion);
     listaLocal.addEventListener('click', handleListaClick);
     cargarComisiones();
-    dibujarCollage();
 }
 function fechaActual(){ const d=new Date(); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(); }
-function toggleRegistro(){ modoReg=!modoReg; tituloAuth.innerText=modoReg?"Crear Usuario":"Acceso Sistema"; btnT.innerText=modoReg?"Ya tengo cuenta, entrar":"¿No tienes cuenta? Regístrate"; }
+function actualizarTextosAuth(){
+    tituloAuth.innerText=modoReg?"Crear tu cuenta":"Iniciar sesión";
+    const btnEntrar=document.getElementById("btnEntrar");
+    if(btnEntrar) btnEntrar.innerHTML=modoReg?'<i class="fa-solid fa-user-plus"></i> REGISTRARME':"INGRESAR";
+    btnT.innerHTML=modoReg?'<i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Ya tengo cuenta, ingresar':'<i class="fa-solid fa-user-plus" aria-hidden="true"></i> ¿No tienes cuenta? Regístrame';
+    const hint=document.getElementById("loginHint");
+    if(hint) hint.innerText=modoReg?"Crea tu usuario con tu correo y una contraseña de mínimo 6 caracteres":"Ingresa con tu correo y contraseña";
+    const pass=document.getElementById("p");
+    if(pass) pass.setAttribute("autocomplete", modoReg?"new-password":"current-password");
+}
+function toggleRegistro(){ modoReg=!modoReg; actualizarTextosAuth(); }
 function entrar(){
     const email=u.value.trim(), pass=p.value.trim();
     if(!email||!pass){ mostrarToast("Llena todos los campos.", true); return; }
     if(pass.length<6){ mostrarToast("La contraseña debe tener mínimo 6 caracteres.", true); return; }
-    if(modoReg){ auth.createUserWithEmailAndPassword(email,pass).then(()=>{ mostrarToast("Usuario creado."); modoReg=false; tituloAuth.innerText="Acceso Sistema"; btnT.innerText="¿No tienes cuenta? Regístrate"; }).catch(e=>mostrarToast("Error: "+e.message, true)); }
+    if(modoReg){ auth.createUserWithEmailAndPassword(email,pass).then(()=>{ mostrarToast("Usuario creado."); modoReg=false; actualizarTextosAuth(); }).catch(e=>mostrarToast("Error: "+e.message, true)); }
     else{ auth.signInWithEmailAndPassword(email,pass).catch(e=>mostrarToast("Acceso denegado: "+e.message, true)); }
 }
 function entrarGoogle(){
@@ -406,125 +431,152 @@ function entrarGoogle(){
 function salir(){ auth.signOut(); }
 function actualizarConexion(){ const el=document.getElementById("conexion"); if(navigator.onLine){ el.className="connection online"; el.innerHTML="🟢 Conectado"; }else{ el.className="connection offline"; el.innerHTML="🔴 Sin conexión"; } }
 function ajustarCampos(){ const tipo=iTipo.value; if(tipo==="CHIP"||tipo==="PORTA"){ seccionEquipo.classList.add("hidden"); iIme.value=""; iMarca.value=""; iMod.value=""; } else seccionEquipo.classList.remove("hidden"); }
-function cargarFotos(event){
-    const archivos=Array.from(event.target.files);
-    if(archivos.length>9){ mostrarToast("Máximo 9 fotos.", true); event.target.value=""; return; }
-    const validos=archivos.filter(a=>a.type.startsWith("image/"));
-    fotos=[]; fotoSeleccionada=-1; let cargadas=0;
-    if(validos.length===0){ renderFotos(); requestDraw(); return; }
-    validos.forEach(archivo=>{
-        const reader=new FileReader();
-        reader.onload=e=>{
-            const img=new Image();
-            img.onload=()=>{ fotos.push({image:img,x:0,y:0,scale:1}); cargadas++; if(cargadas===validos.length){ if(fotos.length) fotoSeleccionada=0; renderFotos(); requestDraw(); } };
-            img.onerror=()=>{ cargadas++; if(cargadas===validos.length){ if(fotos.length) fotoSeleccionada=0; renderFotos(); requestDraw(); } };
-            img.src=e.target.result;
-        }; reader.readAsDataURL(archivo);
-    });
+// LECTOR DE CÓDIGO DE BARRAS PARA IMEI E ICCID
+let escanerActivo=false;
+let escanerStream=null;
+let escanerDetector=null;
+let escanerRaf=null;
+let escanerZXing=null;
+let escanerUltimoAviso=0;
+let escanerObjetivo="IMEI";
+function extraerIMEI(texto){
+    const digitos=String(texto||"").replace(/\D/g,"");
+    if(digitos.length===15) return digitos;
+    const m=digitos.match(/\d{15}/);
+    return m?m[0]:null;
 }
-function renderFotos(){
-    const div=document.getElementById("fotosPreview"); div.innerHTML="";
-    fotos.forEach((foto,index)=>{
-        const box=document.createElement("div"); box.className="fotoItem"+(index===fotoSeleccionada?" selected":""); box.dataset.index=index;
-        const img=document.createElement("img"); img.src=foto.image.src; img.alt="Foto "+(index+1);
-        const btn=document.createElement("button"); btn.type="button"; btn.innerHTML="×"; btn.dataset.delete=index; btn.setAttribute("aria-label","Quitar foto "+(index+1));
-        box.appendChild(img); box.appendChild(btn); div.appendChild(box);
-    });
-    div.onclick=(e)=>{
-        const del=e.target.closest('[data-delete]'); if(del){ e.stopPropagation(); const idx=parseInt(del.dataset.delete); fotos.splice(idx,1); if(fotoSeleccionada>=fotos.length) fotoSeleccionada=fotos.length-1; renderFotos(); requestDraw(); return; }
-        const item=e.target.closest('.fotoItem'); if(item){ seleccionarFoto(parseInt(item.dataset.index)); }
-    };
-    actualizarFotoSeleccionada();
+function extraerICCID(texto){
+    const digitos=String(texto||"").replace(/\D/g,"");
+    if(digitos.length===19||digitos.length===20) return digitos;
+    const m20=digitos.match(/\d{20}/);
+    if(m20) return m20[0];
+    const m19=digitos.match(/\d{19}/);
+    return m19?m19[0]:null;
 }
-function seleccionarFoto(index){ if(index<0||index>=fotos.length) return; fotoSeleccionada=index; renderFotos(); requestDraw(); }
-function actualizarFotoSeleccionada(){ const info=document.getElementById("fotoSeleccionadaInfo"); if(fotoSeleccionada>=0&&fotos[fotoSeleccionada]) info.innerHTML="🟡 Foto seleccionada: "+(fotoSeleccionada+1); else info.innerHTML="Ninguna foto seleccionada"; }
-function setTemplate(numero){ template=numero; document.querySelectorAll(".templategrid button").forEach(b=>b.classList.remove("active")); const boton=document.getElementById("tpl"+numero); if(boton) boton.classList.add("active"); if(fotoSeleccionada>=Math.min(fotos.length,template)) fotoSeleccionada=fotos.length?0:-1; renderFotos(); requestDraw(); }
-function obtenerConfiguracion(){ const columnas=template===1?1:template===2?2:template===4?2:3; const filas=template===1?1:template===2?1:template===4?2:template===6?2:3; return {columnas,filas}; }
-function dibujarCollage(){
-    ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle=fondo; ctx.fillRect(0,0,canvas.width,canvas.height);
-    if(fotos.length===0){ ctx.fillStyle="#777"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="bold 45px Arial"; ctx.fillText("AGREGA FOTOS",canvas.width/2,canvas.height/2); dibujarTexto(); actualizarFotoSeleccionada(); return; }
-    const config=obtenerConfiguracion(); const ancho=canvas.width/config.columnas; const alto=canvas.height/config.filas; const cantidad=Math.min(fotos.length,template);
-    for(let i=0;i<cantidad;i++){ const col=i%config.columnas; const fila=Math.floor(i/config.columnas); dibujarFoto(fotos[i],col*ancho,fila*alto,ancho,alto,i===fotoSeleccionada); }
-    dibujarTexto(); actualizarFotoSeleccionada();
+function aplicarICCIDEscaneado(textoCrudo){
+    const iccid=extraerICCID(textoCrudo);
+    if(!iccid){
+        const ahora=Date.now();
+        if(ahora-escanerUltimoAviso>2500){
+            escanerUltimoAviso=ahora;
+            const digitos=String(textoCrudo||"").replace(/\D/g,"");
+            estadoEscaner("Se leyó un código ("+(digitos||textoCrudo)+"), pero no es un ICCID de 19 o 20 dígitos. Sigue apuntando al código del chip…");
+        }
+        return false;
+    }
+    document.getElementById("iIcc").value=iccid;
+    cerrarEscaner();
+    mostrarToast("ICCID escaneado: "+iccid);
+    const equipo=document.getElementById("iIme"); const seccion=document.getElementById("seccionEquipo");
+    if(equipo && seccion && !seccion.classList.contains("hidden")) equipo.focus();
+    return true;
 }
-function dibujarFoto(foto,x,y,ancho,alto,seleccionada){
-    const img=foto.image; const escalaBase=Math.max(ancho/img.width,alto/img.height); const escala=escalaBase*foto.scale;
-    const nuevoAncho=img.width*escala, nuevoAlto=img.height*escala;
-    const destinoX=x+(ancho-nuevoAncho)/2+foto.x, destinoY=y+(alto-nuevoAlto)/2+foto.y;
-    ctx.save(); ctx.beginPath(); ctx.rect(x,y,ancho,alto); ctx.clip(); ctx.drawImage(img,destinoX,destinoY,nuevoAncho,nuevoAlto); ctx.restore();
-    ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=3; ctx.strokeRect(x,y,ancho,alto);
-    if(seleccionada){ ctx.save(); ctx.strokeStyle="#ffc300"; ctx.lineWidth=10; ctx.strokeRect(x+5,y+5,ancho-10,alto-10); ctx.restore(); }
+function aplicarCodigoEscaneado(textoCrudo){
+    return escanerObjetivo==="ICCID" ? aplicarICCIDEscaneado(textoCrudo) : aplicarIMEIEscaneado(textoCrudo);
 }
-function dibujarTexto(){
-    const texto=document.getElementById("textoCollage").value.trim(), subtitulo=document.getElementById("subTexto").value.trim();
-    if(!texto&&!subtitulo) return;
-    ctx.fillStyle="rgba(0,0,0,.68)"; ctx.fillRect(0,canvas.height-165,canvas.width,165);
-    ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-    if(texto){ ctx.fillStyle="#ffc300"; ctx.font="bold 48px Arial"; ctx.fillText(texto,canvas.width/2,canvas.height-95); }
-    if(subtitulo){ ctx.fillStyle="#ffffff"; ctx.font="28px Arial"; ctx.fillText(subtitulo,canvas.width/2,canvas.height-48); }
+function estadoEscaner(msg){ const el=document.getElementById("scannerStatus"); if(el) el.textContent=msg; }
+function aplicarIMEIEscaneado(textoCrudo){
+    const imei=extraerIMEI(textoCrudo);
+    if(!imei){
+        const ahora=Date.now();
+        if(ahora-escanerUltimoAviso>2500){
+            escanerUltimoAviso=ahora;
+            const digitos=String(textoCrudo||"").replace(/\D/g,"");
+            estadoEscaner("Se leyó un código ("+(digitos||textoCrudo)+"), pero no es un IMEI de 15 dígitos. Sigue apuntando al código del IMEI…");
+        }
+        return false;
+    }
+    document.getElementById("iIme").value=imei;
+    cerrarEscaner();
+    mostrarToast("IMEI escaneado: "+imei);
+    const marca=document.getElementById("iMarca"); if(marca) marca.focus();
+    return true;
 }
-function cambiarFondo(color){ fondo=color; requestDraw(); }
-function obtenerPosicionCanvas(e){ const rect=canvas.getBoundingClientRect(); return {x:(e.clientX-rect.left)*(canvas.width/rect.width), y:(e.clientY-rect.top)*(canvas.height/rect.height)}; }
-function obtenerFotoTocada(x,y){
-    if(fotos.length===0) return -1;
-    const config=obtenerConfiguracion(); const ancho=canvas.width/config.columnas, alto=canvas.height/config.filas; const cantidad=Math.min(fotos.length,template);
-    for(let i=cantidad-1;i>=0;i--){ const col=i%config.columnas, fila=Math.floor(i/config.columnas); const celdaX=col*ancho, celdaY=fila*alto; if(x>=celdaX&&x<=celdaX+ancho&&y>=celdaY&&y<=celdaY+alto) return i; }
-    return -1;
+function abrirEscanerIMEI(){ abrirEscaner("IMEI"); }
+function abrirEscanerICCID(){ abrirEscaner("ICCID"); }
+async function abrirEscaner(objetivo){
+    escanerObjetivo=(objetivo==="ICCID")?"ICCID":"IMEI";
+    const esICCID=escanerObjetivo==="ICCID";
+    const titulo=document.getElementById("scannerTitle"); if(titulo) titulo.textContent=esICCID?"Escanear ICCID":"Escanear IMEI";
+    const desc=document.getElementById("scannerDesc"); if(desc) desc.textContent=esICCID?"Apunta la cámara trasera al código de barras del ICCID impreso en el chip o su tarjeta.":"Apunta la cámara trasera al código de barras del IMEI impreso en la caja o etiqueta del equipo.";
+    const overlay=document.getElementById("scannerOverlay");
+    const video=document.getElementById("scannerVideo");
+    const tieneZXing=(typeof ZXing!=="undefined" && ZXing.BrowserMultiFormatReader);
+    const tieneDetector=("BarcodeDetector" in window);
+    const tieneCamara=!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    if(!tieneCamara && !tieneZXing){
+        mostrarToast("Este celular o navegador no soporta el escaneo de códigos. Escribe el "+escanerObjetivo+" a mano.", true);
+        return;
+    }
+    overlay.classList.remove("hidden");
+    estadoEscaner("Abriendo cámara…");
+    escanerActivo=true;
+    // Ruta 1: ZXing (funciona en la mayoría de celulares Android y webviews)
+    if(tieneZXing){
+        try{
+            if(!escanerZXing) escanerZXing=new ZXing.BrowserMultiFormatReader();
+            estadoEscaner("Buscando código de barras…");
+            await escanerZXing.decodeFromConstraints({video:{facingMode:"environment"}}, video, function(result, err){
+                if(!escanerActivo) return;
+                if(result) aplicarCodigoEscaneado(result.getText());
+            });
+            return;
+        }catch(err){
+            console.error(err);
+            try{ escanerZXing.reset(); }catch(e){}
+            if(err && (err.name==="NotAllowedError" || err.name==="NotFoundError" || err.name==="OverconstrainedError")){
+                cerrarEscaner();
+                mostrarToast("No se pudo abrir la cámara. Revisa el permiso de cámara o escribe el "+escanerObjetivo+" a mano.", true);
+                return;
+            }
+        }
+    }
+    // Ruta 2: BarcodeDetector nativo del navegador
+    if(tieneDetector && tieneCamara){
+        try{
+            escanerDetector=new BarcodeDetector({formats:["code_128","code_39","ean_13","ean_8","upc_a","upc_e","itf","codabar"]});
+        }catch(e){ escanerDetector=new BarcodeDetector(); }
+        try{
+            escanerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+        }catch(err){
+            console.error(err);
+            cerrarEscaner();
+            mostrarToast("No se pudo abrir la cámara. Revisa el permiso de cámara o escribe el "+escanerObjetivo+" a mano.", true);
+            return;
+        }
+        video.srcObject=escanerStream;
+        try{ await video.play(); }catch(e){}
+        estadoEscaner("Buscando código de barras…");
+        const detectar=async function(){
+            if(!escanerActivo) return;
+            try{
+                const codigos=await escanerDetector.detect(video);
+                if(codigos && codigos.length){
+                    for(const c of codigos){ if(aplicarCodigoEscaneado(c.rawValue)) return; }
+                }
+            }catch(e){}
+            if(escanerActivo) escanerRaf=requestAnimationFrame(detectar);
+        };
+        detectar();
+        return;
+    }
+    cerrarEscaner();
+    mostrarToast("Este celular o navegador no soporta el escaneo de códigos. Escribe el "+escanerObjetivo+" a mano.", true);
 }
-function moverFoto(x,y){ if(fotoSeleccionada<0||!fotos[fotoSeleccionada]) return; fotos[fotoSeleccionada].x+=x; fotos[fotoSeleccionada].y+=y; requestDraw(); }
-function zoomFoto(cantidad){ if(fotoSeleccionada<0||!fotos[fotoSeleccionada]) return; const foto=fotos[fotoSeleccionada]; foto.scale*=cantidad; foto.scale=Math.max(.3,Math.min(4,foto.scale)); requestDraw(); }
-function distanciaEntrePunteros(){ const valores=Array.from(punteros.values()); if(valores.length<2) return null; const a=valores[0], b=valores[1]; return Math.sqrt(Math.pow(b.x-a.x,2)+Math.pow(b.y-a.y,2)); }
-canvas.addEventListener("pointerdown", function(e){
-    e.preventDefault(); const pos=obtenerPosicionCanvas(e); punteros.set(e.pointerId,pos);
-    if(punteros.size===1){ const indice=obtenerFotoTocada(pos.x,pos.y); if(indice!==-1){ seleccionarFoto(indice); ultimoX=pos.x; ultimoY=pos.y; try{canvas.setPointerCapture(e.pointerId);}catch(error){} } }
-    if(punteros.size===2){ distanciaPinchInicial=distanciaEntrePunteros(); if(distanciaPinchInicial&&fotos[fotoSeleccionada]) escalaPinchInicial=fotos[fotoSeleccionada].scale; }
-},{passive:false});
-canvas.addEventListener("pointermove", function(e){
-    e.preventDefault(); const nuevaPos=obtenerPosicionCanvas(e); punteros.set(e.pointerId,nuevaPos);
-    if(punteros.size>=2){ const distancia=distanciaEntrePunteros(); if(distancia&&distanciaPinchInicial&&fotos[fotoSeleccionada]){ let nuevaEscala=escalaPinchInicial*(distancia/distanciaPinchInicial); nuevaEscala=Math.max(.3,Math.min(4,nuevaEscala)); fotos[fotoSeleccionada].scale=nuevaEscala; requestDraw(); } return; }
-    if(punteros.size===1&&fotos[fotoSeleccionada]){ const dx=nuevaPos.x-ultimoX, dy=nuevaPos.y-ultimoY; fotos[fotoSeleccionada].x+=dx; fotos[fotoSeleccionada].y+=dy; ultimoX=nuevaPos.x; ultimoY=nuevaPos.y; requestDraw(); }
-},{passive:false});
-function liberarPuntero(e){ punteros.delete(e.pointerId); if(punteros.size<2) distanciaPinchInicial=null; try{canvas.releasePointerCapture(e.pointerId);}catch(error){} }
-canvas.addEventListener("pointerup", liberarPuntero); canvas.addEventListener("pointercancel", liberarPuntero);
-canvas.addEventListener("wheel", function(e){ e.preventDefault(); if(!fotos[fotoSeleccionada]) return; if(e.deltaY<0) zoomFoto(1.08); else zoomFoto(.92); },{passive:false});
-
-// COLLAGE SAVE
-function generarThumbnail(){ const tmp=document.createElement('canvas'); tmp.width=300; tmp.height=300; const tctx=tmp.getContext('2d'); tctx.drawImage(canvas,0,0,tmp.width,tmp.height); return tmp.toDataURL('image/jpeg',0.5); }
-
-async function guardarCollage(){
-    if(fotos.length===0){ mostrarToast("Primero agrega fotografías.", true); return; }
-    const id=Date.now().toString();
-    const thumb=generarThumbnail();
-    const collageMeta={ id, fecha:Date.now(), usuario:auth.currentUser?auth.currentUser.uid:null, usuarioEmail:auth.currentUser?auth.currentUser.email:null, titulo:document.getElementById("textoCollage").value, subtitulo:document.getElementById("subTexto").value, thumbnail:thumb, sincronizado:false, storagePath:null };
-    let lista=JSON.parse(localStorage.getItem("collages_save")||"[]"); lista.unshift(collageMeta); localStorage.setItem("collages_save",JSON.stringify(lista));
-    mostrarToast("Collage guardado local. Subiendo...");
-    if(auth.currentUser&&navigator.onLine){ await sincronizarCollageFull(id); } else { mostrarToast("Collage guardado. Se subirá al tener internet."); }
+function cerrarEscaner(){
+    cerrarEscanerInterno();
 }
-async function sincronizarCollageFull(id){
-    try{
-        const lista=JSON.parse(localStorage.getItem("collages_save")||"[]");
-        const meta=lista.find(x=>x.id===id); if(!meta) return;
-        const blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',0.92));
-        const path="collages/"+auth.currentUser.uid+"/"+id+".jpg";
-        const ref=storage.ref(path);
-        await ref.put(blob);
-        const url=await ref.getDownloadURL();
-        await db.ref("collages/"+auth.currentUser.uid+"/"+id).set({ id:meta.id, fecha:meta.fecha, titulo:meta.titulo, subtitulo:meta.subtitulo, usuarioEmail:meta.usuarioEmail, imageUrl:url, storagePath:path, sincronizado:true });
-        meta.sincronizado=true; meta.storagePath=path; localStorage.setItem("collages_save",JSON.stringify(lista));
-        mostrarToast("Collage sincronizado a la nube ☁️");
-    }catch(err){ console.error(err); mostrarToast("Error subiendo collage, reintenta.", true); }
+function cerrarEscanerIMEI(){ cerrarEscanerInterno(); }
+function cerrarEscanerInterno(){
+    escanerActivo=false;
+    if(escanerRaf){ cancelAnimationFrame(escanerRaf); escanerRaf=null; }
+    if(escanerZXing){ try{ escanerZXing.reset(); }catch(e){} }
+    if(escanerStream){ escanerStream.getTracks().forEach(function(tr){ tr.stop(); }); escanerStream=null; }
+    const video=document.getElementById("scannerVideo");
+    if(video){ video.srcObject=null; }
+    const overlay=document.getElementById("scannerOverlay");
+    if(overlay) overlay.classList.add("hidden");
 }
-async function sincronizarCollages(){ if(!auth||!auth.currentUser||!navigator.onLine) return; const lista=JSON.parse(localStorage.getItem("collages_save")||"[]"); for(const c of lista){ if(!c.sincronizado) await sincronizarCollageFull(c.id); } }
-async function compartirCollage(){
-    if(fotos.length===0){ mostrarToast("Primero agrega fotografías.", true); return; }
-    canvas.toBlob(async blob=>{
-        const archivo=new File([blob],"collage_telcel.jpg",{type:"image/jpeg"});
-        if(navigator.share&&navigator.canShare&&navigator.canShare({files:[archivo]})){
-            try{ await navigator.share({title:"Collage Telcel", text:"Collage de venta Telcel", files:[archivo]}); }catch(e){ console.log(e); }
-        }else{ descargarCollage(); mostrarToast("Imagen preparada."); }
-    },"image/jpeg",.95);
-}
-function descargarCollage(){ if(fotos.length===0){ mostrarToast("Primero agrega fotografías.", true); return; } const enlace=document.createElement("a"); enlace.download="collage_telcel_"+Date.now()+".jpg"; enlace.href=canvas.toDataURL("image/jpeg",.95); enlace.click(); }
 
 // VENTAS
 fReg.addEventListener("submit", async function(e){
@@ -551,7 +603,7 @@ async function sincronizarPendientes(){
     if(!auth||!auth.currentUser||!navigator.onLine){ if(auth&&auth.currentUser) mostrarToast("Sin conexión."); return; }
     const lista=obtenerVentas(); const pendientes=lista.filter(v=>!v.sincronizado);
     let ok=0; for(const venta of pendientes){ if(await sincronizarVenta(venta)) ok++; }
-    await sincronizarCollages(); cargarVentas();
+    cargarVentas();
     if(ok>0) mostrarToast("Sincronizadas "+ok+" ventas."); else mostrarToast("Todo sincronizado.");
 }
 function cargarVentas(){
@@ -626,7 +678,6 @@ function exportarExcel(){
 // Hoja1 A1:L500: encabezado (fila 1) + 499 filas de datos (filas 2 a 500).
 // La tabla en pantalla muestra las 499 filas y cada celda es editable;
 // los cambios se guardan automáticamente en Firebase.
-const COMISIONES_FILAS_DATOS=499; // filas 2 a 500
 // Sin datos de clientes precargados en el código: ningún celular, IMEI o
 // ICCID va escrito en esta página, porque el código es visible para
 // cualquiera que la abra. Las ventas de comisiones viven únicamente en
@@ -634,8 +685,10 @@ const COMISIONES_FILAS_DATOS=499; // filas 2 a 500
 // (comisiones/<uid>/noviembre2026), y solo se leen después de iniciar
 // sesión: lo que la cuenta ya tenga guardado ahí (sus ventas y filas de
 // plantilla) se carga tal cual y nunca se sobrescribe desde el código.
-// Una cuenta sin datos guardados empieza con la hoja en blanco de 500
-// filas y puede llenarla a mano o importar su Excel.
+// El Excel de noviembre 2026 se incorpora importándolo una vez con el
+// botón IMPORTAR: queda guardado en la cuenta del usuario y desde ahí
+// se muestra, se edita y se descarga como Excel completo A1:L500.
+const COMISIONES_FILAS_DATOS=499; // filas 2 a 500
 function filaVaciaComisiones(){ return ["","","","","","","","","","","",""]; }
 function filasInicialesComisiones(){
     const filas=[];
