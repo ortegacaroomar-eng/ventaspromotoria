@@ -89,6 +89,15 @@ body:has(#loginBox:not(.hidden))::before{display:none}
 .btn-registro:hover{background:#dbeafe}
 .btn-registro:active{transform:scale(.985)}
 .btn-registro:focus-visible{outline:3px solid rgba(0,61,165,.4);outline-offset:2px}
+/* Selector de rol en el acceso: ¿promotor o administrador? Dos botones
+   grandes antes de entrar; el elegido queda marcado en azul fuerte. */
+.login-rol-pregunta{margin:24px 0 10px;font-size:15px;font-weight:800;color:#0f2a52;text-align:left}
+.login-rol-btns{display:flex;gap:10px}
+.rol-btn{flex:1;min-height:58px;padding:12px 8px;background:#e9f2fe;color:#003da5;border:1.5px solid #b7d0f3;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:.03em;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .15s;margin:0;width:auto}
+.rol-btn:hover{background:#dbeafe}
+.rol-btn:active{transform:scale(.985)}
+.rol-btn:focus-visible{outline:3px solid rgba(0,61,165,.4);outline-offset:2px}
+.rol-btn.activo{background:linear-gradient(180deg,#0060be,#003da5);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(0,61,165,.28)}
 .login-divider{display:flex;align-items:center;gap:12px;color:#94a3b8;font-size:12px;font-weight:700;margin:18px 0 4px}
 .login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:#e2e8f0}
 .btn-google-login{background:transparent;color:#5b6b82;border:0;box-shadow:none;font-size:13.5px;font-weight:700;min-height:44px;margin:0;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;font-family:inherit;border-radius:10px}
@@ -221,6 +230,13 @@ table.admin-table th.num{text-align:center}
 .admin-vacio{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;padding:16px 8px}
 .tienda-hoy-actual{font-size:13.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 13px;margin-bottom:6px;line-height:1.5}
 .tienda-hoy-actual strong{color:var(--yellow)}
+/* Tarjeta de inicio (ubicación GPS + tienda de hoy): es lo primero que se
+   ve al entrar, arriba de todo, por eso lleva borde amarillo y deja espacio
+   arriba para el botón Salir. */
+.card-inicio{border:1.5px solid rgba(255,195,0,.55);margin-top:40px}
+.ubicacion-estado{font-size:13.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 13px;margin-bottom:12px;line-height:1.55}
+.ubicacion-estado.ok{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.38);color:#bbf7d0}
+.ubicacion-estado.error{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.38);color:#fecaca}
 .admin-mapa{display:inline-flex;align-items:center;gap:6px;color:var(--yellow);font-weight:800;font-size:12px;text-decoration:none;white-space:nowrap}
 .admin-mapa:hover{text-decoration:underline}
 .admin-mapa:focus-visible{outline:3px solid rgba(255,195,0,.55);outline-offset:2px}
@@ -252,6 +268,11 @@ table.admin-table th.num{text-align:center}
     <p class="login-brand-sub">Sistema de Ventas Telcel</p>
     <h2 id="tituloAuth">Iniciar sesión</h2>
     <p class="login-hint" id="loginHint">Ingresa con tu correo y contraseña</p>
+    <p class="login-rol-pregunta" id="rolPregunta">¿Eres promotor o administrador?</p>
+    <div class="login-rol-btns" role="group" aria-label="Elige tu rol para entrar">
+        <button type="button" id="rolBtnPromotor" class="rol-btn activo" onclick="elegirRol('promotor')"><i class="fa-solid fa-user" aria-hidden="true"></i> PROMOTOR</button>
+        <button type="button" id="rolBtnAdmin" class="rol-btn" onclick="elegirRol('administrador')"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> ADMINISTRADOR</button>
+    </div>
     <label class="login-label" for="u">Usuario</label>
     <div class="login-field">
         <i class="fa-solid fa-user" aria-hidden="true"></i>
@@ -275,17 +296,12 @@ table.admin-table th.num{text-align:center}
 
 <div id="appBox" class="app hidden">
     <button class="btn-logout" onclick="salir()"><i class="fa-solid fa-right-from-bracket"></i> Salir</button>
-    <div class="header">REGISTRO DE VENTAS</div>
-    <div id="conexion" class="connection online">🟢 Conectado</div>
-    <div id="usuarioActual" class="usuario"></div>
-    <div class="statbar">
-        <div class="stat"><strong id="totalVentas">0</strong><span>TOTAL</span></div>
-        <div class="stat"><strong id="ventasSync">0</strong><span>NUBE</span></div>
-        <div class="stat"><strong id="ventasPend">0</strong><span>PENDIENTES</span></div>
-    </div>
-
-    <div id="tiendaHoyBox" class="card">
-        <div class="section-title"><i class="fa-solid fa-store"></i> TIENDA DE HOY</div>
+    <div id="tiendaHoyBox" class="card card-inicio">
+        <div class="section-title"><i class="fa-solid fa-location-dot"></i> UBICACIÓN Y TIENDA DE HOY</div>
+        <p class="small" style="text-align:left;margin:0 0 12px">Esto es lo primero al entrar: comparte tu ubicación GPS y confirma en qué tienda estás hoy. Es lo que ve el administrador.</p>
+        <div id="ubicacionEstado" class="ubicacion-estado" role="status">📍 Todavía no compartes tu ubicación GPS en esta sesión. Toca el botón para compartirla.</div>
+        <button type="button" class="btn-blue" id="btnUbicacion" onclick="pedirUbicacionManual()"><i class="fa-solid fa-location-crosshairs"></i> COMPARTIR MI UBICACIÓN GPS</button>
+        <div class="divider" style="background:rgba(255,255,255,.14)"></div>
         <div id="tiendaHoyActual" class="tienda-hoy-actual">Todavía no guardas tu tienda de hoy.</div>
         <label for="tHoyNombre">¿EN QUÉ TIENDA ESTÁS?</label>
         <input id="tHoyNombre" placeholder="Ej. AV NACIONAL" autocomplete="off">
@@ -317,6 +333,17 @@ table.admin-table th.num{text-align:center}
             </div>
             <p class="small" style="margin-top:12px;text-align:left">Conectado: última conexión hace menos de 10 minutos. Solo se comparten nombre, tienda, total de ventas y la ubicación GPS que cada promotor autorizó al entrar; ningún dato de clientes. Si un promotor no dio el permiso de ubicación, su fila muestra «Sin ubicación».</p>
         </div>
+    </div>
+
+    <div id="avisoSinPermisoAdmin" class="admin-error hidden" role="alert" style="margin-bottom:18px">Elegiste entrar como <strong>ADMINISTRADOR</strong>, pero esta cuenta no tiene permiso de administrador: solo la cuenta de Omar (ortegacaroomar@gmail.com) puede ver la lista de promotores. Sigues usando la app como promotor.</div>
+
+    <div class="header">REGISTRO DE VENTAS</div>
+    <div id="conexion" class="connection online">🟢 Conectado</div>
+    <div id="usuarioActual" class="usuario"></div>
+    <div class="statbar">
+        <div class="stat"><strong id="totalVentas">0</strong><span>TOTAL</span></div>
+        <div class="stat"><strong id="ventasSync">0</strong><span>NUBE</span></div>
+        <div class="stat"><strong id="ventasPend">0</strong><span>PENDIENTES</span></div>
     </div>
 
     <div class="header" style="font-size:17px;margin-top:6px">HERRAMIENTAS DE VENTA</div>
@@ -690,6 +717,7 @@ async function expirarSesion2AM(){
     limpiarTimersCorteSesion();
     detenerPresenciaPromotor();
     try{ localStorage.removeItem(SESION_CORTE_KEY); localStorage.setItem(SESION_AVISO_KEY,"1"); }catch(e){}
+    olvidarRolSesion();
     try{ if(auth) await auth.signOut(); }catch(e){ console.error(e); }
     // El aviso se muestra ya con la pantalla de acceso visible.
     setTimeout(function(){ mostrarAvisoSesion2AM(); mostrarToast("Tu sesión terminó a las 2:00 a. m. Vuelve a iniciar sesión.", true); }, 60);
@@ -749,6 +777,9 @@ function inicio(){
             cargarVentas(); cargarComisionesFirebase(); actualizarConexion(); sincronizarPendientes();
             cargarTiendaPromotor();
             iniciarPresenciaPromotor(); actualizarVisibilidadAdmin();
+            // Al entrar, la pantalla queda hasta arriba: lo primero que se
+            // ve es la tarjeta de ubicación GPS y tienda de hoy.
+            try{ window.scrollTo(0,0); }catch(e){}
         }else{
             detenerPresenciaPromotor(); limpiarTimersCorteSesion();
             loginBox.classList.remove("hidden"); appBox.classList.add("hidden");
@@ -838,6 +869,7 @@ function entrarGoogle(){
 function salir(){
     limpiarTimersCorteSesion();
     try{ localStorage.removeItem(SESION_CORTE_KEY); localStorage.removeItem(SESION_AVISO_KEY); }catch(e){}
+    olvidarRolSesion();
     detenerPresenciaPromotor(); if(auth) auth.signOut();
 }
 function actualizarConexion(){ const el=document.getElementById("conexion"); if(navigator.onLine){ el.className="connection online"; el.innerHTML="🟢 Conectado"; }else{ el.className="connection offline"; el.innerHTML="🔴 Sin conexión"; } }
@@ -1083,16 +1115,52 @@ function cerrarEscanerInterno(){
 // Cada promotor publica en Firebase, en promotores/<uid>, SOLO su agregado:
 // nombre completo, tienda (determinante, cadena y nombre de tienda), total
 // de ventas registradas y última conexión. Nunca se publica ningún dato de
-// clientes (sin celulares, IMEI ni ICCID). La sección ADMINISTRADOR solo se
-// muestra cuando el promotor de la sesión es ORTEGA CARO OMAR; en cualquier
-// otra cuenta la sección no aparece y la app solo publica su agregado.
-const ADMIN_NOMBRE_PROMOTOR="ORTEGA CARO OMAR";
+// clientes (sin celulares, IMEI ni ICCID).
+// La sección ADMINISTRADOR se muestra SOLO cuando se cumplen las dos
+// cosas: (1) en la pantalla de acceso se eligió el rol ADMINISTRADOR y
+// (2) la sesión iniciada es con el correo del administrador,
+// ortegacaroomar@gmail.com (sin distinguir mayúsculas). Si se eligió
+// ADMINISTRADOR con otro correo, se muestra el aviso de que esa cuenta
+// no tiene permiso y la app sigue en modo promotor. La contraseña NO se
+// guarda en ningún lado: la escribe el usuario al entrar, como siempre.
+const ADMIN_CORREO="ortegacaroomar@gmail.com";
+// ROL DE LA SESIÓN — lo que se eligió en la pantalla de acceso con los
+// botones PROMOTOR / ADMINISTRADOR. Se guarda junto con la sesión (la
+// misma que dura hasta las 2:00 a. m.): al salir o al vencer la sesión,
+// la elección se borra y la próxima vez se vuelve a preguntar.
+const ROL_SESION_KEY="telcel_rol_sesion";
+let rolSesion=null; // "promotor" | "administrador"
+function obtenerRolSesion(){
+    if(rolSesion==="administrador"||rolSesion==="promotor") return rolSesion;
+    try{
+        const r=localStorage.getItem(ROL_SESION_KEY);
+        if(r==="administrador"||r==="promotor"){ rolSesion=r; return r; }
+    }catch(e){}
+    return "promotor";
+}
+function elegirRol(rol){
+    rolSesion=(rol==="administrador")?"administrador":"promotor";
+    try{ localStorage.setItem(ROL_SESION_KEY, rolSesion); }catch(e){}
+    actualizarBotonesRol();
+}
+function actualizarBotonesRol(){
+    const r=obtenerRolSesion();
+    const bp=document.getElementById("rolBtnPromotor");
+    const ba=document.getElementById("rolBtnAdmin");
+    if(bp) bp.classList.toggle("activo", r==="promotor");
+    if(ba) ba.classList.toggle("activo", r==="administrador");
+}
+function olvidarRolSesion(){
+    rolSesion=null;
+    try{ localStorage.removeItem(ROL_SESION_KEY); }catch(e){}
+    actualizarBotonesRol();
+}
 const PRESENCIA_INTERVALO_MS=3*60*1000; // latido cada 3 minutos
 const CONECTADO_LIMITE_MS=10*60*1000; // conectado si escribió hace <10 min
 let presenciaTimer=null;
 let ubicacionPromotor=null; // {latitud, longitud} si el promotor autorizó el GPS; null si no dio permiso o no hay GPS
 let ubicacionSolicitada=false;
-function normalizarNombrePromotor(s){ return String(s==null?"":s).trim().toUpperCase().replace(/\s+/g," "); }
+function normalizarNombrePromotor(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase().replace(/\s+/g," "); }
 function promotorFrecuente(listaNombres){
     const conteo={}; let mejor="", mejorN=0;
     (listaNombres||[]).forEach(function(n){
@@ -1227,32 +1295,35 @@ function datosPromotorSesion(){
     return base;
 }
 function esCuentaAdmin(){
-    const objetivo=normalizarNombrePromotor(ADMIN_NOMBRE_PROMOTOR);
-    const candidatos=[];
-    try{
-        const ventas=obtenerVentas();
-        if(ventas&&ventas.length){
-            candidatos.push(ventas[0]["NOMBRE COMPLETO PROMOTOR"]);
-            candidatos.push(promotorFrecuente(ventas.map(function(v){ return v["NOMBRE COMPLETO PROMOTOR"]; })));
-        }
-    }catch(e){}
-    try{
-        if(typeof comisionesFilas!=="undefined" && Array.isArray(comisionesFilas) && comisionesFilas.length){
-            candidatos.push(promotorFrecuente(comisionesFilas.map(function(f){ return f?f[7]:""; })));
-        }
-    }catch(e){}
-    const promEl=document.getElementById("iProm");
-    if(promEl) candidatos.push(promEl.value);
-    candidatos.push(datosPromotorSesion().nombre);
-    return candidatos.some(function(c){ return normalizarNombrePromotor(c)===objetivo; });
+    // La cuenta de administrador es UNA: la del correo
+    // ortegacaroomar@gmail.com, comparado sin distinguir mayúsculas.
+    // Antes se intentaba adivinar por el nombre del promotor en las
+    // ventas guardadas del teléfono, y por eso el panel no aparecía.
+    // El correo viene de la propia sesión de Firebase: no depende de
+    // que haya ventas o comisiones cargadas en este equipo.
+    const user=auth&&auth.currentUser;
+    if(!user||!user.email) return false;
+    return String(user.email).trim().toLowerCase()===ADMIN_CORREO;
 }
 function actualizarVisibilidadAdmin(){
     const box=document.getElementById("adminBox"); if(!box) return;
-    if(esCuentaAdmin()){
+    const aviso=document.getElementById("avisoSinPermisoAdmin");
+    const quiereAdmin=obtenerRolSesion()==="administrador";
+    const esAdmin=esCuentaAdmin();
+    if(quiereAdmin&&esAdmin){
+        // Rol ADMINISTRADOR + correo del administrador: se ve el panel.
         box.classList.remove("hidden");
+        if(aviso) aviso.classList.add("hidden");
         cargarPanelAdmin(false);
-    }else{
-        box.classList.add("hidden");
+        return;
+    }
+    box.classList.add("hidden");
+    if(aviso){
+        // Rol ADMINISTRADOR + otro correo: aviso claro de sin permiso y
+        // la app sigue en modo promotor, sin ver la lista. Con rol
+        // PROMOTOR no sale ni el aviso ni el panel: entra normal.
+        if(quiereAdmin&&auth&&auth.currentUser&&!esAdmin) aviso.classList.remove("hidden");
+        else aviso.classList.add("hidden");
     }
 }
 async function publicarPresenciaPromotor(){
@@ -1283,31 +1354,56 @@ async function publicarPresenciaPromotor(){
         await db.ref("promotores/"+auth.currentUser.uid).set(registro);
     }catch(e){ console.error("No se pudo publicar la presencia del promotor:", e); }
 }
+function actualizarUbicacionUI(tipo, texto){
+    // Estado visible del GPS en la tarjeta de arriba: antes la ubicación se
+    // pedía en silencio y el promotor no veía si se compartió o no.
+    const el=document.getElementById("ubicacionEstado"); if(!el) return;
+    el.className="ubicacion-estado"+(tipo==="ok"?" ok":tipo==="error"?" error":"");
+    el.textContent=texto;
+    const btn=document.getElementById("btnUbicacion");
+    if(btn&&tipo==="ok") btn.innerHTML='<i class="fa-solid fa-location-crosshairs"></i> ACTUALIZAR MI UBICACIÓN GPS';
+}
+function pedirUbicacionManual(){
+    // Botón de la tarjeta de arriba: vuelve a pedir el GPS aunque ya se
+    // hubiera pedido al entrar (por si se rechazó el permiso o tardó).
+    ubicacionSolicitada=false;
+    solicitarUbicacionPromotor();
+}
 function solicitarUbicacionPromotor(){
     // Se pide justo después de iniciar sesión, SIN bloquear el acceso: si
     // el promotor acepta, su latitud/longitud se guarda y se vuelve a
     // publicar su registro ya con ubicación; si rechaza el permiso, tarda
     // demasiado o el teléfono no tiene GPS, la sesión sigue normal y su
-    // registro simplemente queda sin ubicación.
+    // registro simplemente queda sin ubicación. El resultado siempre se
+    // ve en la tarjeta «UBICACIÓN Y TIENDA DE HOY» de arriba.
     if(ubicacionSolicitada) { publicarPresenciaPromotor(); return; }
     ubicacionSolicitada=true;
-    if(!navigator.geolocation){ publicarPresenciaPromotor(); return; }
+    if(!navigator.geolocation){ actualizarUbicacionUI("error","📍 Este teléfono o navegador no tiene GPS disponible: tu registro queda «Sin ubicación»."); publicarPresenciaPromotor(); return; }
+    actualizarUbicacionUI("","📍 Pidiendo tu ubicación GPS… acepta el permiso cuando el teléfono lo pregunte.");
     try{
         navigator.geolocation.getCurrentPosition(
             function(pos){
                 if(pos&&pos.coords&&isFinite(pos.coords.latitude)&&isFinite(pos.coords.longitude)){
                     ubicacionPromotor={latitud:pos.coords.latitude, longitud:pos.coords.longitude};
+                    actualizarUbicacionUI("ok","✅ Ubicación GPS compartida ("+pos.coords.latitude.toFixed(5)+", "+pos.coords.longitude.toFixed(5)+"). El administrador la ve en tu fila como «Ver en mapa».");
+                }else{
+                    actualizarUbicacionUI("error","📍 El GPS no devolvió coordenadas. Toca el botón para intentarlo de nuevo.");
                 }
                 publicarPresenciaPromotor();
             },
             function(err){
                 console.warn("Ubicación no disponible:", err&&err.message);
+                let msg="📍 No se pudo obtener tu ubicación. Toca el botón para intentarlo de nuevo.";
+                if(err&&err.code===1) msg="📍 No diste permiso de ubicación: tu registro queda «Sin ubicación» para el administrador. Para compartirla, toca el botón y acepta el permiso.";
+                else if(err&&err.code===3) msg="📍 El GPS tardó demasiado en responder. Toca el botón para intentarlo de nuevo.";
+                actualizarUbicacionUI("error",msg);
                 publicarPresenciaPromotor();
             },
             {enableHighAccuracy:true, timeout:10000, maximumAge:5*60*1000}
         );
     }catch(e){
         console.warn("No se pudo pedir la ubicación:", e);
+        actualizarUbicacionUI("error","📍 No se pudo pedir la ubicación. Toca el botón para intentarlo de nuevo.");
         publicarPresenciaPromotor();
     }
 }
@@ -1323,6 +1419,9 @@ function iniciarPresenciaPromotor(){
 function detenerPresenciaPromotor(){
     if(presenciaTimer){ clearInterval(presenciaTimer); presenciaTimer=null; }
     ubicacionPromotor=null; ubicacionSolicitada=false;
+    actualizarUbicacionUI("","📍 Todavía no compartes tu ubicación GPS en esta sesión. Toca el botón para compartirla.");
+    const btnU=document.getElementById("btnUbicacion");
+    if(btnU) btnU.innerHTML='<i class="fa-solid fa-location-crosshairs"></i> COMPARTIR MI UBICACIÓN GPS';
 }
 function formatearUltimaConexion(ts){
     const n=Number(ts); if(!n||isNaN(n)) return "—";
@@ -1711,6 +1810,7 @@ function confirmarAccion(){ const accion=accionConfirmada; cerrarConfirm(); if(a
     }
 })();
 cargarComisiones();
+actualizarBotonesRol();
 // Arranque: se cargan las librerías (con respaldo) y luego se inicia la app.
 // Ya no se espera al evento "load" de la ventana: si un recurso externo se
 // quedaba colgado, ese evento tardaba y la app no arrancaba nunca.
