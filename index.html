@@ -211,21 +211,18 @@ table.comisiones input.cell-input:focus{background:#fffbe6;border:0;box-shadow:i
 .save-status.pending{background:#fefce8;color:#854d0e;border-color:#fde68a}
 .save-status.error{background:#fef2f2;color:#991b1b;border-color:#fecaca}
 /* Administrador — solo visible en la cuenta de Omar */
-.admin-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
-.admin-summary .admin-stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:13px 10px;text-align:center}
-.admin-summary .admin-stat strong{display:block;font-size:24px;line-height:1;font-weight:800;color:#fff}
-.admin-summary .admin-stat span{display:block;font-size:9.5px;letter-spacing:.07em;font-weight:800;color:var(--yellow);margin-top:6px;text-transform:uppercase;line-height:1.35}
 .admin-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-table.admin-table{width:100%;min-width:1180px;border-collapse:collapse;font-size:12.5px;color:#fff}
+table.admin-table{width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:#fff}
 table.admin-table th{text-align:left;color:var(--yellow);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:9px 7px;border-bottom:1.5px solid rgba(255,255,255,.18);vertical-align:bottom}
 table.admin-table td{padding:10px 7px;border-bottom:1px solid rgba(255,255,255,.09);vertical-align:top;word-break:break-word;line-height:1.4}
 table.admin-table tbody tr:last-child td{border-bottom:0}
-table.admin-table .num{text-align:center;font-weight:800;font-size:15px;white-space:nowrap}
-table.admin-table th.num{text-align:center}
-.estado{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;white-space:nowrap}
-.dot{width:9px;height:9px;flex:0 0 9px;border-radius:999px;display:inline-block}
-.dot-on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.22)}
-.dot-off{background:#9ca3af}
+table.admin-table tr.admin-grupo td{background:rgba(255,195,0,.10);border-bottom:1.5px solid rgba(255,255,255,.2);padding:10px 7px}
+.admin-grupo-flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-grupo-nombre{font-weight:800;color:#fff;font-size:13.5px}
+.btn-admin-excel{display:inline-flex;align-items:center;gap:7px;background:#217346;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-admin-excel:hover{background:#1a5c38}
+.btn-admin-excel:focus-visible{outline:3px solid rgba(255,195,0,.55);outline-offset:2px}
+.admin-sin-activaciones{color:rgba(255,255,255,.55);font-size:12.5px}
 .admin-error{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.35);color:#fecaca;border-radius:14px;padding:13px 14px;font-size:13px;line-height:1.55;margin-bottom:12px;text-align:left}
 .admin-vacio{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;padding:16px 8px}
 .tienda-hoy-actual{font-size:13.5px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 13px;margin-bottom:6px;line-height:1.5}
@@ -245,9 +242,7 @@ table.admin-table th.num{text-align:center}
 @media (max-width:480px){
   table.admin-table{font-size:11.5px}
   table.admin-table th,table.admin-table td{padding:8px 5px}
-  .estado{white-space:normal}
   .admin-mapa{white-space:normal}
-  .admin-summary .admin-stat strong{font-size:20px}
 }
 @media (max-width:420px){
   .app{padding:22px 16px 36px}
@@ -317,26 +312,21 @@ table.admin-table th.num{text-align:center}
     <div id="adminBox" class="hidden">
         <div class="header" style="font-size:17px;margin-top:6px">ADMINISTRADOR</div>
         <div class="card">
-            <div class="section-title"><i class="fa-solid fa-users-gear"></i> PROMOTORES DEL EQUIPO</div>
-            <div class="admin-summary">
-                <div class="admin-stat"><strong id="adminTotalPromotores">0</strong><span>Promotores</span></div>
-                <div class="admin-stat"><strong id="adminConectados">0</strong><span>Conectados ahora</span></div>
-                <div class="admin-stat"><strong id="adminTotalVentas">0</strong><span>Ventas del equipo</span></div>
-            </div>
+            <div class="section-title"><i class="fa-solid fa-mobile-screen-button"></i> ACTIVACIONES DEL EQUIPO</div>
             <button type="button" class="btn-blue" onclick="cargarPanelAdmin(true)"><i class="fa-solid fa-arrows-rotate"></i> ACTUALIZAR</button>
             <div id="adminError" class="admin-error hidden" role="alert"></div>
-            <div id="adminVacio" class="admin-vacio hidden">Todavía no hay promotores en la lista.<br>Un promotor aparece aquí después de entrar a esta nueva versión de la app e iniciar sesión.</div>
+            <div id="adminVacio" class="admin-vacio hidden">Todavía no hay activaciones registradas.<br>Cuando un promotor registra una venta, su activación aparece aquí con el tipo, el número, el IMEI y su ubicación GPS.</div>
             <div class="admin-table-wrap" id="adminTablaWrap">
                 <table class="admin-table">
-                    <thead><tr><th>Promotor</th><th>Usuario</th><th>Correo</th><th>Tienda</th><th>Fecha de registro de tienda</th><th>Hora</th><th class="num">CHIP</th><th class="num">PORTA</th><th class="num">RENUEVATE</th><th class="num">KIT</th><th class="num">Total</th><th>Estado</th><th>Última conexión</th><th>Hora de salida</th><th>Ubicación</th></tr></thead>
-                    <tbody id="tbodyAdmin"><tr><td colspan="15" style="text-align:center;color:rgba(255,255,255,.6)">Cargando promotores…</td></tr></tbody>
+                    <thead><tr><th>Tipo</th><th>Número</th><th>IMEI</th><th>Ubicación GPS</th></tr></thead>
+                    <tbody id="tbodyAdmin"><tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,.6)">Cargando activaciones…</td></tr></tbody>
                 </table>
             </div>
-            <p class="small" style="margin-top:12px;text-align:left">Conectado: el promotor está dentro de la app ahora (no registró salida y su última conexión es de hace menos de 10 minutos). Cuando sale de la app —la cierra, la pone en segundo plano, se le cierra sola o toca salir— su Estado pasa a Desconectado y queda registrada la fecha y hora en Hora de salida; al volver a entrar, su Estado regresa a Conectado y se actualiza su última conexión. Solo se comparten nombre, usuario, correo, tienda, la fecha y hora en que cada promotor registró su tienda de hoy, sus ventas por tipo (CHIP, PORTA, RENUEVATE y KIT/teléfono) con su total, su última conexión, su hora de salida y el domicilio (calle, colonia y ciudad) de la ubicación GPS que cada promotor autorizó al entrar; ningún dato de clientes (sin números de celular, IMEI ni ICCID, solo los conteos por tipo). En Ubicación se ve el domicilio en texto y el enlace «Ver en mapa». Si un promotor no dio el permiso de ubicación, su fila muestra «Sin ubicación». La tabla se puede deslizar de lado a lado en el teléfono para ver todas las columnas.</p>
+            <p class="small" style="margin-top:12px;text-align:left">Aquí solo se ve, de cada activación de los promotores, el tipo (KIT, PORTA, CHIP o RENUEVATE), el número de celular, el IMEI del equipo y la ubicación GPS del promotor: su domicilio en texto con el enlace «Ver en mapa» (si no dio el permiso de ubicación, su activación muestra «Sin ubicación»). El ICCID y los demás datos de la venta no se publican en este registro: cada promotor solo puede escribir sus propias activaciones y solo la cuenta del administrador puede leerlas. Con el botón «Descargar Excel» de cada promotor se descarga su formato vacío oficial de 500 filas (Hoja1 A1:L500), ya con su determinante, su nombre completo y el mes y año en curso; ese archivo no lleva ninguna venta.</p>
         </div>
     </div>
 
-    <div id="avisoSinPermisoAdmin" class="admin-error hidden" role="alert" style="margin-bottom:18px">Elegiste entrar como <strong>ADMINISTRADOR</strong>, pero esta cuenta no tiene permiso de administrador: solo la cuenta de Omar (ortegacaroomar@gmail.com) puede ver la lista de promotores. Sigues usando la app como promotor.</div>
+    <div id="avisoSinPermisoAdmin" class="admin-error hidden" role="alert" style="margin-bottom:18px">Elegiste entrar como <strong>ADMINISTRADOR</strong>, pero esta cuenta no tiene permiso de administrador: solo la cuenta de Omar (ortegacaroomar@gmail.com) puede ver el panel de administrador. Sigues usando la app como promotor.</div>
 
     <div class="header">REGISTRO DE VENTAS</div>
     <div id="conexion" class="connection online">🟢 Conectado</div>
@@ -431,7 +421,7 @@ table.admin-table th.num{text-align:center}
         <input type="file" id="importComisiones" accept=".xlsx,.xls" onchange="importarComisiones(event)">
         <div id="comisionesSaveStatus" class="save-status hidden">✔ Cambios guardados en tu cuenta</div>
         <div class="excel-actions">
-            <button type="button" class="btn-green" onclick="descargarExcelComisiones()"><i class="fa-solid fa-file-excel"></i> DESCARGAR EXCEL (500 FILAS)</button>
+            <button type="button" class="btn-green" onclick="descargarExcelComisiones()"><i class="fa-solid fa-file-excel"></i> DESCARGAR FORMATO EXCEL (500 FILAS)</button>
             <button type="button" class="btn-dark" style="background:#217346;color:#fff;border-color:#217346" onclick="guardarComisionesManual()"><i class="fa-solid fa-floppy-disk"></i> GUARDAR CAMBIOS</button>
             <button type="button" class="btn-csv" onclick="descargarCSVComisiones()"><i class="fa-solid fa-file-csv"></i> Si el Excel no descarga, usa el CSV</button>
         </div>
@@ -461,7 +451,7 @@ table.admin-table th.num{text-align:center}
                         <th style="min-width:118px">AK/ RENU/ PORTA /CHIP</th>
                         <th style="min-width:118px">#TIENDA / Determinante</th>
                         <th style="min-width:76px">BA o WM</th>
-                        <th style="min-width:150px">SOLO NOMBRE DE TIENDA</th>
+                        <th style="min-width:150px">SOLO NOMBRE DE TIENDa</th>
                         <th style="min-width:218px">NOMBRE COMPLETO PROMOTOR (empezando apellidos)</th>
                         <th style="min-width:128px">fecha de activación 01/01/2026</th>
                         <th style="min-width:112px">MARCA</th>
@@ -473,7 +463,7 @@ table.admin-table th.num{text-align:center}
             </table>
         </div>
         <div id="comisionesCount" class="comisiones-count"></div>
-        <div class="comisiones-nota"><strong>Tabla editable de 500 filas:</strong> la hoja va de la <strong>fila 1 (encabezados) a la fila 500</strong> y se carga con los datos guardados en tu cuenta: si ahí ya están tus ventas y tus filas de plantilla, aparecen tal cual, en su fila. Para incorporar el Excel de noviembre 2026, impórtalo una vez con el botón de arriba: queda guardado en tu cuenta y a partir de ahí aparece tal cual (31 ventas en las filas 2 a 32 y 3 filas de plantilla en las 33 a 35). Toca cualquier celda para escribir o corregir: los cambios se guardan solos en tu cuenta a los pocos segundos (o usa el botón <strong>GUARDAR CAMBIOS</strong>). Al descargar, obtienes el <strong>Excel completo A1:L500</strong> con todo lo que editaste.</div>
+        <div class="comisiones-nota"><strong>Tabla editable de 500 filas:</strong> es tu hoja de trabajo dentro de la app, se carga con los datos guardados en tu cuenta y cada celda se puede escribir o corregir (los cambios se guardan solos a los pocos segundos, o usa el botón <strong>GUARDAR CAMBIOS</strong>). <strong>La descarga es el formato vacío oficial de COMISIONES NOVIEMBRE 2026</strong> y nada más ese: una sola hoja <strong>Hoja1</strong>, rango <strong>A1:L500</strong>, con los <strong>12 encabezados exactos</strong> en la fila 1 y las <strong>filas 2 a 500 en blanco</strong>, sin ventas de nadie y sin filas de plantilla. Solo van prellenados <strong>tus propios datos</strong> en cada fila: tu <strong>determinante</strong> en la columna E (#TIENDA / Determinante), tu <strong>nombre completo de promotor</strong> en la H y el <strong>mes y año en curso</strong> en la I (fecha de activación), tomados de tu tarjeta <strong>UBICACIÓN Y TIENDA DE HOY</strong>; si todavía no registras tu tienda de hoy, esas columnas también quedan vacías. Todo lo demás (celular, IMEI, ICCID, tipo, marca, modelo y registro) lo llenas tú con tus ventas. La <strong>importación</strong> lee la hoja <strong>Hoja1</strong> de este mismo formato: impórtalo una vez y queda guardado en tu cuenta.</div>
         <p class="small" style="margin-top:10px">Desliza hacia los lados para ver las 12 columnas completas y hacia abajo para llegar hasta la fila 500.</p>
     </div>
 </div>
@@ -1129,10 +1119,23 @@ function cerrarEscanerInterno(){
 // su tienda de hoy, el desglose de sus ventas por tipo (CHIP, PORTA,
 // RENUEVATE y KIT/teléfono) con su total, su última conexión, si está
 // dentro de la app (conectado) y la fecha y hora de su última salida
-// (ultimaSalida). Los
-// conteos por tipo se calculan en su propio teléfono desde su historial
-// de ventas. Nunca se publica ningún dato de clientes (sin celulares,
-// IMEI ni ICCID): solo los conteos por tipo.
+// (ultimaSalida). Los conteos por tipo se calculan en su propio teléfono
+// desde su historial de ventas. Ese agregado ya NO se muestra en el
+// panel: de promotores/<uid> el panel solo toma el nombre y el
+// determinante de cada promotor, para encabezar su grupo de activaciones
+// y para prellenar su botón «Descargar Excel».
+// REGISTRO COMPARTIDO DE ACTIVACIONES — lo único que muestra el panel:
+// cada vez que un promotor registra una venta y esta se sincroniza,
+// además de guardarse en su historial (ventas/<uid>), se publica en
+// activaciones/<uid>/<id de la venta> SOLO esto: promotor, tipo de
+// activación (KIT, PORTA, CHIP o RENUEVATE), número de celular, IMEI del
+// equipo y la ubicación GPS del promotor en ese momento (latitud,
+// longitud y domicilio ya convertido a calle y domicilio). NUNCA se
+// publica el ICCID ni ningún otro dato de la venta. La lectura de
+// «activaciones» queda restringida al correo del administrador
+// (ortegacaroomar@gmail.com) y cada promotor solo puede escribir su
+// propio registro (activaciones/<su uid>), igual que en «promotores»:
+// eso lo hacen cumplir las reglas de Firebase, no esta página.
 // SALIDA DE LA APP — el administrador sabe cuándo un promotor salió:
 // (1) al entrar se registra en Firebase un onDisconnect que marca
 // conectado:false y ultimaSalida con la hora del servidor, así la salida
@@ -1668,6 +1671,11 @@ function promotorEstaConectado(p, ahora){
     if(p.conectado===false) return false;
     return !!(p.ultimaConexion && (ahora-p.ultimaConexion)<CONECTADO_LIMITE_MS);
 }
+// Datos para el botón «Descargar Excel» de cada promotor del panel:
+// uid -> {nombre, determinante}, tomados de promotores/<uid> al cargar
+// el panel. El Excel se genera con generarFormatoComisionesXLSX, la
+// misma función del formato vacío oficial de 500 filas.
+let adminExcelPromotores={};
 async function cargarPanelAdmin(manual){
     const box=document.getElementById("adminBox");
     if(!box||box.classList.contains("hidden")) return;
@@ -1677,42 +1685,56 @@ async function cargarPanelAdmin(manual){
     const vacioBox=document.getElementById("adminVacio");
     const tablaWrap=document.getElementById("adminTablaWrap");
     try{
-        const snap=await db.ref("promotores").once("value");
-        const datos=snap.val()||{};
-        const lista=Object.keys(datos).map(function(uid){
-            const p=datos[uid]||{};
-            const tiendaTexto=p.tienda||formatearTiendaTexto(p.determinante,p.cadena,p.tiendaNombre);
-            const latRaw=(p.latitud!=null?p.latitud:(p.lat!=null?p.lat:(p.ubicacion&&p.ubicacion.latitud!=null?p.ubicacion.latitud:(p.ubicacion?p.ubicacion.lat:null))));
-            const lngRaw=(p.longitud!=null?p.longitud:(p.lng!=null?p.lng:(p.ubicacion&&p.ubicacion.longitud!=null?p.ubicacion.longitud:(p.ubicacion?p.ubicacion.lng:null))));
-            const latNum=Number(latRaw), lngNum=Number(lngRaw);
-            const tieneUbicacion=latRaw!=null&&lngRaw!=null&&latRaw!==""&&lngRaw!==""&&isFinite(latNum)&&isFinite(lngNum);
-            return {
-                nombre:String(p.nombre||"Sin nombre"),
-                usuario:String(p.usuario||p.nombre||"—"),
-                correo:String(p.correo||"").trim()||"—",
-                tienda:tiendaTexto||"—",
-                tiendaRegistradaEn:Number(p.tiendaRegistradaEn)||0,
-                ventas:Number(p.ventas)||0,
-                ventasChip:Number(p.ventasChip)||0,
-                ventasPorta:Number(p.ventasPorta)||0,
-                ventasRenuevate:Number(p.ventasRenuevate)||0,
-                ventasKit:Number(p.ventasKit)||0,
-                ultimaConexion:Number(p.ultimaConexion)||0,
-                conectado:(typeof p.conectado==="boolean")?p.conectado:null,
-                ultimaSalida:Number(p.ultimaSalida)||0,
+        // Dos lecturas: «promotores» da el nombre y el determinante de
+        // cada promotor (encabezado de su grupo y datos de su Excel) y
+        // «activaciones» da la lista que se muestra: tipo, número, IMEI
+        // y ubicación GPS de cada activación, nada más.
+        const resultados=await Promise.all([
+            db.ref("promotores").once("value"),
+            db.ref("activaciones").once("value")
+        ]);
+        const promDatos=resultados[0].val()||{};
+        const actDatos=resultados[1].val()||{};
+        const grupos={};
+        Object.keys(promDatos).forEach(function(uid){
+            const p=promDatos[uid]||{};
+            const latNum=Number(p.latitud), lngNum=Number(p.longitud);
+            const tieneUbicacion=p.latitud!=null&&p.longitud!=null&&p.latitud!==""&&p.longitud!==""&&isFinite(latNum)&&isFinite(lngNum);
+            grupos[uid]={
+                uid:uid,
+                nombre:String(p.nombre||p.usuario||"Sin nombre"),
+                determinante:String(p.determinante||"").trim(),
                 latitud:tieneUbicacion?latNum:null,
                 longitud:tieneUbicacion?lngNum:null,
-                domicilio:String(p.domicilio||"").trim()
+                domicilio:String(p.domicilio||"").trim(),
+                activaciones:[]
             };
         });
-        lista.sort(function(a,b){ return b.ventas-a.ventas || a.nombre.localeCompare(b.nombre); });
+        Object.keys(actDatos).forEach(function(uid){
+            const porVenta=actDatos[uid]||{};
+            if(!grupos[uid]) grupos[uid]={uid:uid, nombre:"Sin nombre", determinante:"", latitud:null, longitud:null, domicilio:"", activaciones:[]};
+            Object.keys(porVenta).forEach(function(id){
+                const a=porVenta[id]||{};
+                const latNum=Number(a.latitud), lngNum=Number(a.longitud);
+                const tieneUbicacion=a.latitud!=null&&a.longitud!=null&&a.latitud!==""&&a.longitud!==""&&isFinite(latNum)&&isFinite(lngNum);
+                grupos[uid].activaciones.push({
+                    tipo:String(a.tipo||"—"),
+                    numero:String(a.numero||"—"),
+                    imei:String(a.imei||"—"),
+                    fechaRegistro:Number(a.fechaRegistro)||0,
+                    latitud:tieneUbicacion?latNum:null,
+                    longitud:tieneUbicacion?lngNum:null,
+                    domicilio:String(a.domicilio||"").trim()
+                });
+                if(a.promotor&&grupos[uid].nombre==="Sin nombre") grupos[uid].nombre=String(a.promotor);
+            });
+            grupos[uid].activaciones.sort(function(x,y){ return y.fechaRegistro-x.fechaRegistro; });
+        });
+        const lista=Object.keys(grupos).map(function(uid){ return grupos[uid]; });
+        lista.sort(function(a,b){ return a.nombre.localeCompare(b.nombre); });
+        adminExcelPromotores={};
+        lista.forEach(function(g){ adminExcelPromotores[g.uid]={nombre:g.nombre, determinante:g.determinante}; });
         if(errorBox) errorBox.classList.add("hidden");
-        const ahora=Date.now();
-        const conectados=lista.filter(function(p){ return promotorEstaConectado(p, ahora); }).length;
-        const totalVentasEquipo=lista.reduce(function(s,p){ return s+p.ventas; },0);
-        const elTotal=document.getElementById("adminTotalPromotores"); if(elTotal) elTotal.textContent=lista.length;
-        const elConn=document.getElementById("adminConectados"); if(elConn) elConn.textContent=conectados;
-        const elVentas=document.getElementById("adminTotalVentas"); if(elVentas) elVentas.textContent=totalVentasEquipo;
         if(lista.length===0){
             if(vacioBox) vacioBox.classList.remove("hidden");
             if(tablaWrap) tablaWrap.classList.add("hidden");
@@ -1721,28 +1743,36 @@ async function cargarPanelAdmin(manual){
         if(vacioBox) vacioBox.classList.add("hidden");
         if(tablaWrap) tablaWrap.classList.remove("hidden");
         if(tbody){
-            tbody.innerHTML=lista.map(function(p){
-                const conectado=promotorEstaConectado(p, ahora);
-                const estadoHTML=conectado
-                    ? '<span class="estado"><span class="dot dot-on"></span>Conectado</span>'
-                    : '<span class="estado"><span class="dot dot-off"></span>Desconectado</span>';
-                // La columna Ubicación muestra el domicilio en texto
-                // (calle y número, colonia, ciudad), NO las coordenadas;
-                // las coordenadas solo se usan para el enlace «Ver en
-                // mapa». Registros anteriores sin domicilio guardado (o
-                // cuya conversión falló) muestran «Domicilio no
-                // disponible» pero conservan el enlace al mapa.
-                const ubicacionHTML=(p.latitud!=null&&p.longitud!=null)
-                    ? '<span class="admin-domicilio">'+escapeHTML(p.domicilio||DOMICILIO_NO_DISPONIBLE)+'</span><br><a class="admin-mapa" href="https://www.google.com/maps?q='+encodeURIComponent(p.latitud+","+p.longitud)+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-location-dot"></i> Ver en mapa</a>'
-                    : '<span class="admin-sin-ubicacion">Sin ubicación</span>';
-                return "<tr><td><strong>"+escapeHTML(p.nombre)+"</strong></td><td>"+escapeHTML(p.usuario)+"</td><td>"+escapeHTML(p.correo)+"</td><td>"+escapeHTML(p.tienda)+"</td><td>"+escapeHTML(formatearFechaSolo(p.tiendaRegistradaEn))+"</td><td>"+escapeHTML(formatearHoraSolo(p.tiendaRegistradaEn))+"</td><td class=\"num\">"+p.ventasChip+"</td><td class=\"num\">"+p.ventasPorta+"</td><td class=\"num\">"+p.ventasRenuevate+"</td><td class=\"num\">"+p.ventasKit+"</td><td class=\"num\">"+p.ventas+"</td><td>"+estadoHTML+"</td><td>"+escapeHTML(formatearUltimaConexion(p.ultimaConexion))+"</td><td>"+escapeHTML(formatearUltimaConexion(p.ultimaSalida))+"</td><td>"+ubicacionHTML+"</td></tr>";
+            tbody.innerHTML=lista.map(function(g){
+                // Fila de grupo: el nombre del promotor y, junto a él,
+                // su botón «Descargar Excel» con su formato vacío.
+                let html='<tr class="admin-grupo"><td colspan="4"><div class="admin-grupo-flex"><span class="admin-grupo-nombre">'+escapeHTML(g.nombre)+'</span><button type="button" class="btn-admin-excel" onclick="descargarExcelPromotorAdmin(\''+escapeHTML(g.uid)+'\')"><i class="fa-solid fa-file-excel"></i> Descargar Excel</button></div></td></tr>';
+                if(!g.activaciones.length){
+                    return html+'<tr><td colspan="4" class="admin-sin-activaciones">Sin activaciones registradas.</td></tr>';
+                }
+                html+=g.activaciones.map(function(a){
+                    // La ubicación de la activación es la GPS guardada
+                    // con ella; si esa activación no la trae (se registró
+                    // antes de dar el permiso), se muestra la ubicación
+                    // actual del promotor. Se ve el domicilio en texto,
+                    // NO las coordenadas; las coordenadas solo se usan
+                    // para el enlace «Ver en mapa».
+                    const lat=(a.latitud!=null)?a.latitud:g.latitud;
+                    const lng=(a.longitud!=null)?a.longitud:g.longitud;
+                    const dom=a.domicilio||g.domicilio;
+                    const ubicacionHTML=(lat!=null&&lng!=null)
+                        ? '<span class="admin-domicilio">'+escapeHTML(dom||DOMICILIO_NO_DISPONIBLE)+'</span><br><a class="admin-mapa" href="https://www.google.com/maps?q='+encodeURIComponent(lat+","+lng)+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-location-dot"></i> Ver en mapa</a>'
+                        : '<span class="admin-sin-ubicacion">Sin ubicación</span>';
+                    return "<tr><td><strong>"+escapeHTML(a.tipo)+"</strong></td><td>"+escapeHTML(a.numero)+"</td><td>"+escapeHTML(a.imei)+"</td><td>"+ubicacionHTML+"</td></tr>";
+                }).join("");
+                return html;
             }).join("");
         }
-        if(manual) mostrarToast("Lista de promotores actualizada.");
+        if(manual) mostrarToast("Activaciones actualizadas.");
     }catch(e){
-        console.error("No se pudo leer la lista de promotores:", e);
+        console.error("No se pudo leer el registro de activaciones:", e);
         mostrarErrorAdmin();
-        if(manual) mostrarToast("No se pudo leer la lista de promotores.", true);
+        if(manual) mostrarToast("No se pudo leer el registro de activaciones.", true);
     }
 }
 function mostrarErrorAdmin(){
@@ -1752,10 +1782,34 @@ function mostrarErrorAdmin(){
     const vacioBox=document.getElementById("adminVacio");
     if(vacioBox) vacioBox.classList.add("hidden");
     if(tablaWrap) tablaWrap.classList.remove("hidden");
-    if(tbody) tbody.innerHTML='<tr><td colspan="15" style="text-align:center;color:rgba(255,255,255,.6)">Sin datos para mostrar.</td></tr>';
+    if(tbody) tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,.6)">Sin datos para mostrar.</td></tr>';
     if(errorBox){
-        errorBox.textContent="No se pudo leer la lista de promotores. Revisa las reglas de Firebase: la cuenta de administrador necesita permiso de lectura sobre la ruta «promotores» y cada promotor permiso de escritura sobre su propio registro (promotores/<su uid>). Toca ACTUALIZAR para intentarlo de nuevo.";
+        errorBox.textContent="No se pudo leer el registro de activaciones. Revisa las reglas de Firebase: la cuenta de administrador necesita permiso de lectura sobre la ruta «activaciones» y cada promotor permiso de escritura sobre su propio registro (activaciones/<su uid>), igual que en «promotores». Toca ACTUALIZAR para intentarlo de nuevo.";
         errorBox.classList.remove("hidden");
+    }
+}
+// Botón «Descargar Excel» junto a cada promotor del panel: descarga el
+// MISMO formato vacío oficial de 500 filas que genera la app (Hoja1
+// A1:L500, los 12 encabezados exactos, anchos del formato y encabezado
+// en negrita), prellenado con los datos de ESE promotor: su determinante
+// en la columna E, su nombre completo en la H y el mes y año en curso en
+// la I. El archivo no lleva ninguna venta, solo el formato.
+function descargarExcelPromotorAdmin(uid){
+    const datos=adminExcelPromotores[uid];
+    if(!datos){ mostrarToast("No se encontraron los datos de ese promotor. Toca ACTUALIZAR e inténtalo de nuevo.", true); return; }
+    const ahora=new Date();
+    const pre={
+        determinante:String(datos.determinante||"").trim(),
+        nombre:String(datos.nombre||"").trim(),
+        mesAnio:String(ahora.getMonth()+1).padStart(2,"0")+"/"+ahora.getFullYear()
+    };
+    try{
+        const base=(pre.nombre||"promotor").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+        descargarBlob(generarFormatoComisionesXLSX(pre),"formato-"+(base||"promotor")+".xlsx");
+        mostrarToast("Formato de "+(pre.nombre||"el promotor")+" generado: Hoja1 con 500 filas. Revisa tus descargas.");
+    }catch(e){
+        console.error(e);
+        mostrarToast("No se pudo generar el Excel de ese promotor.", true);
     }
 }
 
@@ -1769,7 +1823,7 @@ fReg.addEventListener("submit", async function(e){
     const imeiVal=iIme.value.replace(/\D/g,"");
     if(imeiVal && imeiVal.length!==15){ mostrarToast("IMEI debe tener 15 dígitos o dejarse vacío para CHIP/PORTA.", true); return; }
     const user=auth.currentUser; if(!user){ mostrarToast("Sesión expirada.", true); return; }
-    const venta={ id:Date.now().toString(), sincronizado:false, usuarioUID:user.uid, usuarioEmail:user.email, "NUM. CELULAR":telefono, "IMEI":imeiVal||"-", "ICCID":icc, "Renuevate / Kit / Chip / Porta":iTipo.value, "# TIENDA / Determinante":iTiendaNum.value.trim(), "SOLO NOMBRE DE LA CADENA":iCadena.value.trim(), "SOLO NOMBRE DE TIENDA SIN CADENA":iTiendaNombre.value.trim(), "NOMBRE COMPLETO PROMOTOR":iProm.value.trim(), "FECHA DE ACTIVACION":iFec.value.trim(), "MARCA":iMarca.value.trim()||"-", "MODELO":iMod.value.trim()||"-", fechaCreacion:Date.now() };
+    const venta={ id:Date.now().toString(), sincronizado:false, usuarioUID:user.uid, usuarioEmail:user.email, "NUM. CELULAR":telefono, "IMEI":imeiVal||"-", "ICCID":icc, "Renuevate / Kit / Chip / Porta":iTipo.value, "# TIENDA / Determinante":iTiendaNum.value.trim(), "SOLO NOMBRE DE LA CADENA":iCadena.value.trim(), "SOLO NOMBRE DE TIENDA SIN CADENA":iTiendaNombre.value.trim(), "NOMBRE COMPLETO PROMOTOR":iProm.value.trim(), "FECHA DE ACTIVACION":iFec.value.trim(), "MARCA":iMarca.value.trim()||"-", "MODELO":iMod.value.trim()||"-", fechaCreacion:Date.now(), gpsLatitud:ubicacionPromotor?ubicacionPromotor.latitud:null, gpsLongitud:ubicacionPromotor?ubicacionPromotor.longitud:null, gpsDomicilio:domicilioPromotor?String(domicilioPromotor):"" };
     const lista=obtenerVentas(); lista.unshift(venta); localStorage.setItem("ventas_save",JSON.stringify(lista));
     cargarVentas(); fReg.reset(); iFec.value=fechaActual(); ajustarCampos(); mostrarToast("Venta guardada localmente.");
     // La tienda de la venta registrada pasa a ser su tienda guardada.
@@ -1779,9 +1833,35 @@ fReg.addEventListener("submit", async function(e){
     if(navigator.onLine) await sincronizarVenta(venta);
 });
 function obtenerVentas(){ try{ return JSON.parse(localStorage.getItem("ventas_save")||"[]"); }catch(e){ return []; } }
+// Publica la activación en el registro compartido que solo lee el
+// administrador (activaciones/<uid>/<id de la venta>): SOLO promotor,
+// tipo, número, IMEI y la ubicación GPS del promotor (coordenadas para
+// el enlace «Ver en mapa» y el domicilio en texto). El ICCID y los demás
+// datos de la venta NO se publican aquí. La ubicación es la capturada al
+// registrar la venta; si entonces aún no había GPS, se usa la ubicación
+// actual del promotor. Un fallo aquí (por ejemplo, reglas de Firebase
+// sin actualizar) no marca la venta como no sincronizada: su historial
+// ya quedó guardado en ventas/<uid>.
+async function publicarActivacionAdmin(venta){
+    if(typeof db==="undefined"||!db||!auth||!auth.currentUser||!venta||!venta.id) return;
+    const latSnap=(venta.gpsLatitud!=null&&isFinite(Number(venta.gpsLatitud)))?Number(venta.gpsLatitud):null;
+    const lngSnap=(venta.gpsLongitud!=null&&isFinite(Number(venta.gpsLongitud)))?Number(venta.gpsLongitud):null;
+    const registro={
+        promotor:String(venta["NOMBRE COMPLETO PROMOTOR"]||"").trim(),
+        tipo:String(venta["Renuevate / Kit / Chip / Porta"]||"").trim(),
+        numero:String(venta["NUM. CELULAR"]||"").trim(),
+        imei:String(venta["IMEI"]||"").trim(),
+        latitud:latSnap!=null?latSnap:(ubicacionPromotor?ubicacionPromotor.latitud:null),
+        longitud:lngSnap!=null?lngSnap:(ubicacionPromotor?ubicacionPromotor.longitud:null),
+        domicilio:String(venta.gpsDomicilio||"").trim()||(domicilioPromotor?String(domicilioPromotor):""),
+        fechaRegistro:Number(venta.fechaCreacion)||Date.now()
+    };
+    try{ await db.ref("activaciones/"+auth.currentUser.uid+"/"+venta.id).set(registro); }
+    catch(e){ console.warn("No se pudo publicar la activación para el administrador:", e); }
+}
 async function sincronizarVenta(venta){
     if(!auth.currentUser||!navigator.onLine) return false;
-    try{ await db.ref("ventas/"+auth.currentUser.uid+"/"+venta.id).set(venta); venta.sincronizado=true; actualizarVentaLocal(venta); cargarVentas(); return true; }catch(error){ console.error(error); return false; }
+    try{ await db.ref("ventas/"+auth.currentUser.uid+"/"+venta.id).set(venta); venta.sincronizado=true; actualizarVentaLocal(venta); cargarVentas(); await publicarActivacionAdmin(venta); return true; }catch(error){ console.error(error); return false; }
 }
 function actualizarVentaLocal(venta){ const lista=obtenerVentas(); const indice=lista.findIndex(x=>x.id===venta.id); if(indice!==-1){ lista[indice]=venta; localStorage.setItem("ventas_save",JSON.stringify(lista)); } }
 async function sincronizarPendientes(){
@@ -1821,6 +1901,7 @@ async function eliminarVenta(id){
     lista=lista.filter(x=>x.id!==id); localStorage.setItem("ventas_save",JSON.stringify(lista));
     if(venta&&venta.sincronizado&&auth.currentUser&&navigator.onLine){
         try{ await db.ref("ventas/"+auth.currentUser.uid+"/"+id).remove(); }catch(e){ console.error(e); }
+        try{ await db.ref("activaciones/"+auth.currentUser.uid+"/"+id).remove(); }catch(e){ console.error(e); }
     }
     cargarVentas(); mostrarToast("Venta eliminada.");
     publicarPresenciaPromotor(); actualizarVisibilidadAdmin();
@@ -1873,7 +1954,10 @@ function exportarExcel(){
 // plantilla) se carga tal cual y nunca se sobrescribe desde el código.
 // El Excel de noviembre 2026 se incorpora importándolo una vez con el
 // botón IMPORTAR: queda guardado en la cuenta del usuario y desde ahí
-// se muestra, se edita y se descarga como Excel completo A1:L500.
+// se muestra y se edita en la tabla. La DESCARGA es otra cosa: es el
+// formato vacío oficial (Hoja1 A1:L500, solo encabezados y los datos
+// propios del promotor prellenados en las columnas E, H e I), nunca las
+// ventas de la tabla; ver generarFormatoComisionesXLSX más abajo.
 const COMISIONES_FILAS_DATOS=499; // filas 2 a 500
 function filaVaciaComisiones(){ return ["","","","","","","","","","","",""]; }
 function filasInicialesComisiones(){
@@ -1993,8 +2077,8 @@ function importarComisiones(event){
         try{
             const wb=XLSX.read(new Uint8Array(e.target.result),{type:"array"});
             const ws=wb.Sheets["Hoja1"]||wb.Sheets[wb.SheetNames[0]];
-            const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:"",blankrows:true});
-            // Se leen hasta 500 filas (A1:L500): 1 de encabezado + 499 de datos,
+            const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:"",blankrows:true,range:"A1:L500"});
+            // Se lee la hoja Hoja1 en el rango A1:L500: 1 de encabezado + 499 de datos,
             // cada fila recortada/rellenada a 12 columnas y cada celda como texto.
             // Si el archivo importado trae menos filas, se completa hasta 500.
             const total=[];
@@ -2015,32 +2099,139 @@ function importarComisiones(event){
     };
     reader.readAsArrayBuffer(archivo);
 }
-const COMISIONES_ENCABEZADO=["NUM. CELULAR","IMEI","ICCID","AK/ RENU/ PORTA /CHIP","#TIENDA / Determinante","BA o WM","SOLO NOMBRE DE TIENDA","NOMBRE COMPLETO PROMOTOR (empezando apellidos)","fecha de activación 01/01/2026","MARCA","MODELO","REGISTRO SI/NO"];
+// Encabezados EXACTOS del formato oficial, tal cual están escritos en el
+// archivo de Omar: ojo con el espacio al final de «AK/ RENU/ PORTA /CHIP »
+// y de «BA o WM », y con la a minúscula final de «SOLO NOMBRE DE TIENDa».
+const COMISIONES_ENCABEZADO=["NUM. CELULAR","IMEI","ICCID","AK/ RENU/ PORTA /CHIP ","#TIENDA / Determinante","BA o WM ","SOLO NOMBRE DE TIENDa","NOMBRE COMPLETO PROMOTOR (empezando apellidos)","fecha de activación 01/01/2026","MARCA","MODELO","REGISTRO SI/NO"];
+// LA DESCARGA DE COMISIONES ES EL FORMATO VACÍO OFICIAL, y nada más ese:
+// una sola hoja Hoja1, rango A1:L500, los 12 encabezados exactos en la
+// fila 1 (en negrita y con los anchos del formato) y las filas 2 a 500 en
+// blanco, SIN ventas de nadie y sin filas de plantilla. Solo se prellenan,
+// en cada fila de datos, los datos del promotor que descarga: su
+// determinante en la columna E, su nombre completo en la H y el mes/año en
+// curso (ej. 11/2026) en la I, tomados de su sesión y de su tarjeta
+// UBICACIÓN Y TIENDA DE HOY; si no ha registrado su tienda de hoy, también
+// esas celdas quedan vacías. Todo lo demás lo llena cada promotor con sus
+// ventas. La tabla editable de la página es aparte (su hoja de trabajo en
+// su cuenta) y NO es lo que se descarga.
+// SheetJS, la librería que la página usa para LEER Excel, no guarda la
+// negrita del encabezado al escribir, así que este archivo se arma con un
+// constructor propio mínimo de XLSX (un ZIP sin compresión) que sí
+// respeta el formato exacto: negrita, anchos y celdas como texto.
+function datosPrefillFormato(){
+    let datos={nombre:"",determinante:""};
+    try{ const d=datosPromotorSesion(); if(d) datos=d; }catch(e){}
+    const t=(typeof tiendaActual!=="undefined"&&tiendaActual)?tiendaActual:{};
+    const hayTiendaHoy=!!(String(t.determinante||"").trim()||String(t.tiendaNombre||"").trim()||String(t.cadena||"").trim());
+    if(!hayTiendaHoy) return {determinante:"",nombre:"",mesAnio:""};
+    const ahora=new Date();
+    return {
+        determinante:String(datos.determinante||"").trim(),
+        nombre:String(datos.nombre||"").trim(),
+        mesAnio:String(ahora.getMonth()+1).padStart(2,"0")+"/"+ahora.getFullYear()
+    };
+}
+const CRC32_TABLA=(function(){ const tabla=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); tabla.push(c>>>0); } return tabla; })();
+function crc32(bytes){ let c=0xFFFFFFFF; for(let i=0;i<bytes.length;i++) c=CRC32_TABLA[(c^bytes[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function zipSinCompresion(archivos){
+    const enc=new TextEncoder();
+    const partes=[]; const central=[]; let offset=0;
+    const ahora=new Date();
+    const dosFecha=(((ahora.getFullYear()-1980)&0x7F)<<9)|((ahora.getMonth()+1)<<5)|ahora.getDate();
+    const dosHora=(ahora.getHours()<<11)|(ahora.getMinutes()<<5)|(Math.floor(ahora.getSeconds()/2));
+    function u16(v){ return [v&0xFF,(v>>>8)&0xFF]; }
+    function u32(v){ return [v&0xFF,(v>>>8)&0xFF,(v>>>16)&0xFF,(v>>>24)&0xFF]; }
+    archivos.forEach(function(a){
+        const nombre=enc.encode(a.nombre);
+        const datos=enc.encode(a.contenido);
+        const crc=crc32(datos);
+        const local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(dosHora),u16(dosFecha),u32(crc),u32(datos.length),u32(datos.length),u16(nombre.length),u16(0)));
+        partes.push(local,nombre,datos);
+        const cen=new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(dosHora),u16(dosFecha),u32(crc),u32(datos.length),u32(datos.length),u16(nombre.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset)));
+        central.push(cen,nombre);
+        offset+=local.length+nombre.length+datos.length;
+    });
+    let centralSize=0; central.forEach(function(p){ centralSize+=p.length; });
+    const fin=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(archivos.length),u16(archivos.length),u32(centralSize),u32(offset),u16(0)));
+    const out=new Uint8Array(offset+centralSize+fin.length); let pos=0;
+    partes.concat(central,[fin]).forEach(function(p){ out.set(p,pos); pos+=p.length; });
+    return out;
+}
+function escaparXML(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function generarFormatoComisionesXLSX(prefill){
+    // Sin argumento: el prefill es el del promotor que descarga (su
+    // sesión). Con argumento {determinante, nombre, mesAnio}: el del
+    // promotor elegido en el panel ADMINISTRADOR, con su botón
+    // «Descargar Excel». El formato generado es el mismo en ambos casos.
+    const pre=prefill||datosPrefillFormato();
+    const letras=["A","B","C","D","E","F","G","H","I","J","K","L"];
+    // Anchos exactos del formato (los del archivo de Omar): A 12.24,
+    // B 18.16, C 23.54, D 15.47, E 16.01, F 11.43, G 30.13, H 33.36,
+    // I 15.33 y J 14.39 (la columna J del formato cubre hasta el final).
+    const anchos=[12.23828125,18.16015625,23.5390625,15.46875,16.0078125,11.43359375,30.1328125,33.359375,15.33203125];
+    let cols="";
+    for(let i=0;i<9;i++) cols+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+anchos[i]+'" style="1" customWidth="1"/>';
+    cols+='<col min="10" max="16384" width="14.390625" style="1"/>';
+    let filas='<row r="1" spans="1:12" ht="39.75" customHeight="1">';
+    COMISIONES_ENCABEZADO.forEach(function(h,c){
+        filas+='<c r="'+letras[c]+'1" s="2" t="inlineStr"><is><t xml:space="preserve">'+escaparXML(h)+'</t></is></c>';
+    });
+    filas+='</row>';
+    // Filas 2 a 500: vacías, salvo E (determinante), H (promotor) e I
+    // (mes/año) prellenados con los datos de quien descarga.
+    const valoresFila=["","","","",pre.determinante,"","",pre.nombre,pre.mesAnio,"","",""];
+    for(let r=2;r<=500;r++){
+        filas+='<row r="'+r+'" spans="1:12">';
+        for(let c=0;c<12;c++){
+            const ref=letras[c]+r;
+            const v=valoresFila[c];
+            if(v) filas+='<c r="'+ref+'" s="1" t="inlineStr"><is><t xml:space="preserve">'+escaparXML(v)+'</t></is></c>';
+            else filas+='<c r="'+ref+'" s="1"/>';
+        }
+        filas+='</row>';
+    }
+    const hoja='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:L500"/><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+cols+'</cols><sheetData>'+filas+'</sheetData></worksheet>';
+    // Estilos: xf 1 = texto (formato @) normal, para las celdas de datos y
+    // como estilo de las columnas; xf 2 = texto en negrita, centrado y con
+    // ajuste de línea, para el encabezado.
+    const estilos='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Arial"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const libro='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Hoja1" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    const tipos='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+    const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    const relsLibro='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    const bytes=zipSinCompresion([
+        {nombre:"[Content_Types].xml",contenido:tipos},
+        {nombre:"_rels/.rels",contenido:rels},
+        {nombre:"xl/workbook.xml",contenido:libro},
+        {nombre:"xl/_rels/workbook.xml.rels",contenido:relsLibro},
+        {nombre:"xl/worksheets/sheet1.xml",contenido:hoja},
+        {nombre:"xl/styles.xml",contenido:estilos}
+    ]);
+    return new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
 function descargarExcelComisiones(){
-    if(comisionesFilas.length===0){ mostrarToast("Todavía no hay datos de comisiones cargados.", true); return; }
-    if(typeof XLSX==="undefined"){ mostrarToast("No se pudo cargar el exportador de Excel. Revisa tu conexión a internet y vuelve a intentarlo, o usa el botón de CSV.", true); return; }
-    // Primero guarda lo editado, para que el Excel lleve los datos más recientes.
-    if(comisionesGuardadoTimer){ clearTimeout(comisionesGuardadoTimer); comisionesGuardadoTimer=null; }
-    guardarComisiones(false);
-    // Excel completo A1:L500: encabezado + las 499 filas de datos tal cual
-    // están en la tabla editable (con las filas en blanco incluidas).
-    const filasExport=comisionesFilas.map(f=>f.slice(0,12));
-    while(filasExport.length<COMISIONES_FILAS_DATOS){ filasExport.push(filaVaciaComisiones()); }
-    const ws=XLSX.utils.aoa_to_sheet([COMISIONES_ENCABEZADO].concat(filasExport.slice(0,COMISIONES_FILAS_DATOS)));
-    ws["!ref"]="A1:L500";
-    ws["!cols"]=[{wch:14},{wch:19},{wch:23},{wch:14},{wch:14},{wch:9},{wch:18},{wch:34},{wch:16},{wch:13},{wch:11},{wch:13}];
-    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Hoja1");
-    if(descargarWorkbook(wb,"comisiones-noviembre-2026.xlsx")) mostrarToast("Excel generado con 500 filas. Revisa tus descargas.");
+    // Descarga el formato vacío oficial (Hoja1 A1:L500) con los datos
+    // propios del promotor prellenados en E, H e I. No lleva ninguna
+    // venta: ni las de la tabla editable ni las de nadie.
+    try{
+        descargarBlob(generarFormatoComisionesXLSX(),"comisiones-noviembre-2026.xlsx");
+        mostrarToast("Formato de comisiones generado: Hoja1 con 500 filas. Revisa tus descargas.");
+    }catch(e){
+        console.error(e);
+        mostrarToast("No se pudo generar el Excel. Usa el botón de CSV.", true);
+    }
 }
 function descargarCSVComisiones(){
-    if(comisionesFilas.length===0){ mostrarToast("Todavía no hay datos de comisiones cargados.", true); return; }
+    // El mismo formato vacío en CSV: encabezados exactos + filas 2 a 500
+    // con solo E, H e I prellenados con los datos de quien descarga.
+    const pre=datosPrefillFormato();
     const esc=v=>{ const s=String(v==null?"":v); return /[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
-    const filasExport=comisionesFilas.map(f=>f.slice(0,12));
-    while(filasExport.length<COMISIONES_FILAS_DATOS){ filasExport.push(filaVaciaComisiones()); }
-    const lineas=[COMISIONES_ENCABEZADO].concat(filasExport).map(f=>f.map(esc).join(","));
+    const filaDatos=["","","","",pre.determinante,"","",pre.nombre,pre.mesAnio,"","",""];
+    const lineas=[COMISIONES_ENCABEZADO.map(esc).join(",")];
+    for(let r=2;r<=500;r++) lineas.push(filaDatos.map(esc).join(","));
     const blob=new Blob(["\uFEFF"+lineas.join("\r\n")],{type:"text/csv;charset=utf-8"});
     descargarBlob(blob,"comisiones-noviembre-2026.csv");
-    mostrarToast("CSV generado con 500 filas. Se abre en Excel igual.");
+    mostrarToast("Formato CSV generado con 500 filas. Se abre en Excel igual.");
 }
 function escapeHTML(texto){ return String(texto??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
 function mostrarToast(mensaje, esError){
